@@ -92,8 +92,11 @@ export function Fio({ children }: { children: ReactNode }) {
         .filter((p) => p.offsetParent !== null) // ignora pontos escondidos naquele tamanho de tela
         .sort((a, b) => Number(a.dataset.fio) - Number(b.dataset.fio))
         .map((p) => {
-          const q = p.getBoundingClientRect();
-          return { x: q.left + q.width / 2 - base.left, y: q.top + q.height / 2 - base.top };
+          // mede pelo layout (offset), não pela tela: elementos ainda animando não entortam o fio
+          let x = p.offsetWidth / 2, y = p.offsetHeight / 2;
+          let a: HTMLElement | null = p;
+          while (a && a !== el) { x += a.offsetLeft; y += a.offsetTop; a = a.offsetParent as HTMLElement | null; }
+          return { x, y };
         });
       s.setAttribute("viewBox", `0 0 ${base.width} ${base.height}`);
       s.setAttribute("width", String(base.width));
@@ -122,12 +125,14 @@ export function Fio({ children }: { children: ReactNode }) {
     obs.observe(el);
     document.fonts?.ready.then(medir);
     window.addEventListener("scroll", aoRolar, { passive: true });
+    window.addEventListener("mitos:medir", medir);
     window.addEventListener("resize", aoRolar);
     parado.addEventListener("change", medir);
     return () => {
       obs.disconnect();
       cancelAnimationFrame(quadro);
       window.removeEventListener("scroll", aoRolar);
+      window.removeEventListener("mitos:medir", medir);
       window.removeEventListener("resize", aoRolar);
       parado.removeEventListener("change", medir);
       raiz.style.removeProperty("--fio");
