@@ -1,76 +1,161 @@
 import Link from "next/link";
-import { Apple, ArrowRight, LogIn, Building2, ClipboardSignature, Dumbbell, HeartHandshake, Smartphone } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Fio, Ponto } from "@/components/landing/Fio";
+import { Novelo } from "@/components/landing/Novelo";
+import { BotaoDemo, VoltarAoComeco } from "@/components/landing/BotaoDemo";
+import { NOME } from "@/lib/marca";
 
-const PERFIS = [
-  { href: "/aluno/", titulo: "Sou aluno", texto: "Faça check-in, veja o treino do dia, registre cargas e acompanhe sua evolução.", icone: Smartphone, destaque: true },
-  { href: "/painel/", titulo: "Sou dono ou recepção", texto: "Veja quem está perto de cancelar, fale com o aluno no WhatsApp e acompanhe o financeiro.", icone: Building2 },
-  { href: "/personal/", titulo: "Sou personal", texto: "Monte treinos, faça avaliações físicas e veja quem precisa de atenção.", icone: Dumbbell },
-  { href: "/nutricionista/", titulo: "Sou nutricionista", texto: "Crie planos alimentares, registre consultas e controle os retornos.", icone: Apple },
-];
+/*
+ * Landing para donos de academia.
+ * Estrutura: sete seções (como as sete voltas do labirinto clássico) e um centro, a demonstração.
+ * O fio entra pela abertura, corre pelas margens, atravessa entre as seções e termina no botão final.
+ * Seções 2 a 7 ainda são o esqueleto: o conteúdo final vem nas próximas etapas.
+ */
 
-const JORNADA = [
-  { t: "Matrícula online", d: "Plano, anamnese e pagamento em 4 passos" },
-  { t: "Avaliação física", d: "Medidas e objetivo com o personal" },
-  { t: "Treino no app", d: "Divisões, cargas e check-in" },
-  { t: "Plano alimentar", d: "Refeições e retornos com a nutri" },
-  { t: "Retenção", d: "Alerta antes do aluno desistir" },
-];
+const largura = "relative mx-auto max-w-6xl px-5 sm:px-10";
+const botaoPrincipal = "inline-flex items-center justify-center gap-2 rounded-full bg-tinta px-6 py-3.5 text-[15px] font-medium text-linho transition-colors hover:bg-tinta-2";
 
-export default function Inicio() {
+/** Passagem entre seções: o fio cruza de um lado para o outro, descendo de leve. */
+function Travessia({ n, de }: { n: number; de: "esquerda" | "direita" }) {
+  const [a, b] = de === "esquerda" ? ["left-2", "right-2"] : ["right-2", "left-2"];
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-16">
-      <section className="py-10 sm:py-16">
-        <p className="inline-flex items-center gap-2 rounded-full bg-marca-50 px-3 py-1 text-sm font-medium text-marca-800">
-          <HeartHandshake size={16} /> O sistema que faz o aluno ficar
-        </p>
-        <h1 className="mt-4 max-w-3xl text-3xl font-bold tracking-tight text-zinc-900 sm:text-5xl">
-          Da matrícula ao resultado, com toda a equipe olhando para o mesmo aluno.
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-zinc-600">
-          Academia, personal e nutricionista conectados. O sistema avisa quem está sumindo para a equipe agir antes do cancelamento.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/matricula/" className="inline-flex items-center gap-2 rounded-xl bg-marca-700 px-5 py-3 font-medium text-white shadow-sm hover:bg-marca-800">
-            <ClipboardSignature size={18} /> Fazer uma matrícula
-          </Link>
-          <Link href="/entrar/" className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-3 font-medium text-zinc-800 hover:bg-zinc-50">
-            <LogIn size={18} /> Entrar
-          </Link>
+    <div aria-hidden className={`${largura} h-28 sm:h-36`}>
+      <Ponto n={n} className={`${a} top-[20%]`} />
+      <Ponto n={n + 1} className={`${b} top-[80%]`} />
+    </div>
+  );
+}
+
+function Rotulo({ children }: { children: React.ReactNode }) {
+  return <p className="text-xs font-medium uppercase tracking-[0.18em] text-tinta-3">{children}</p>;
+}
+
+function TituloSecao({ children }: { children: React.ReactNode }) {
+  return <h2 className="titulo-suave mt-3 max-w-2xl text-3xl leading-[1.1] text-tinta sm:text-5xl">{children}</h2>;
+}
+
+export default function Landing() {
+  return (
+    <div className="min-h-screen bg-linho font-texto text-tinta selection:bg-fio-claro/50">
+      <header className="sticky top-0 z-40 border-b border-linho-3/70 bg-linho/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 sm:px-10">
+          <Link href="/" className="titulo-suave text-xl text-tinta">{NOME}</Link>
+          <div className="ml-auto flex items-center gap-2 sm:gap-4">
+            <Novelo />
+            <Link href="/entrar/" className="hidden rounded-full px-3 py-2 text-sm text-tinta-2 hover:text-tinta sm:inline-flex">Entrar</Link>
+            <BotaoDemo className="rounded-full bg-tinta px-4 py-2 text-sm font-medium text-linho hover:bg-tinta-2">Ver demonstração</BotaoDemo>
+          </div>
         </div>
-      </section>
+      </header>
 
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Como você quer entrar?</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {PERFIS.map((p) => (
-          <Link key={p.href} href={`/entrar/?volta=${encodeURIComponent(p.href)}`} className={`group flex gap-4 rounded-2xl border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${p.destaque ? "border-marca-200" : "border-zinc-200/80"}`}>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-marca-50 text-marca-700">
-              <p.icone size={24} />
-            </span>
-            <span className="flex-1">
-              <span className="flex items-center justify-between font-semibold text-zinc-900">
-                {p.titulo}
-                <ArrowRight size={18} className="text-zinc-300 transition group-hover:translate-x-1 group-hover:text-marca-600" />
-              </span>
-              <span className="mt-1 block text-sm text-zinc-600">{p.texto}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
+      <main>
+        <Fio>
+          {/* 1. Abertura */}
+          <section className={`${largura} pb-10 pt-20 sm:pb-16 sm:pt-32`}>
+            <Rotulo>Para academias</Rotulo>
+            <h1 className="titulo-suave relative mt-5 max-w-4xl text-[2.9rem] leading-[1.02] sm:text-7xl lg:text-[5.5rem]">
+              Ninguém desiste de uma vez
+              <span className="relative text-fio">.<Ponto n={0} className="left-1/2 top-[76%]" /></span>
+              {/* o fio sai do ponto final e corre pela linha do título até a margem, sem cruzar o texto */}
+              <Ponto n={0.5} className="right-0 bottom-[12%]" />
+            </h1>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-tinta-3 sm:text-xl">
+              O aluno vai sumindo aos poucos: uma semana sem aparecer, uma mensalidade atrasada, um treino que ficou velho.
+              O {NOME} percebe esses sinais e avisa sua equipe enquanto ainda dá tempo.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <BotaoDemo className={botaoPrincipal}>Ver demonstração <ArrowRight size={17} /></BotaoDemo>
+              <a href="#como-funciona" className="inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-[15px] font-medium text-tinta-2 hover:text-tinta">Como funciona</a>
+            </div>
+            <Ponto n={1} className="right-2 bottom-0" />
+          </section>
 
-      <h2 className="mt-12 text-sm font-semibold uppercase tracking-wide text-zinc-500">A jornada do aluno</h2>
-      <ol className="mt-3 grid gap-3 sm:grid-cols-5">
-        {JORNADA.map((p, i) => (
-          <li key={p.t} className="relative rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-marca-700 text-xs font-bold text-white">{i + 1}</span>
-            <p className="mt-3 font-medium text-zinc-900">{p.t}</p>
-            <p className="mt-1 text-sm text-zinc-500">{p.d}</p>
-          </li>
-        ))}
-      </ol>
+          {/* 2. O problema, em números */}
+          <section className={`${largura} py-16`}>
+            <Rotulo>O problema</Rotulo>
+            <TituloSecao>De cada dez alunos que entram, quatro a seis vão embora em um ano.</TituloSecao>
+            <div className="relative mt-14 py-6">
+              <Ponto n={2} className="right-0 top-1/2" />
+              <Ponto n={3} className="left-0 top-1/2" />
+              <ol className="grid grid-cols-5 gap-y-8 sm:grid-cols-10">
+                {Array.from({ length: 10 }, (_, i) => (
+                  <li key={i} className="flex justify-center">
+                    <span className={`block h-14 w-6 rounded-full border border-tinta/70 bg-linho ${i % 2 === 1 ? "opacity-30" : ""}`} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <p className="mt-6 text-sm text-tinta-4">Esboço: as figuras em traço único entram aqui. Fonte do dado a confirmar (ACAD).</p>
+          </section>
 
-      <p className="mt-10 text-center text-sm text-zinc-400">
-        Modo demonstração: os dados ficam salvos só neste navegador. Na tela de entrar há contas de teste de cada perfil.
-      </p>
-    </main>
+          {/* 3. Como o sistema percebe */}
+          <section id="como-funciona" className={`${largura} scroll-mt-24 py-16`}>
+            <Ponto n={4} className="left-2 top-0" />
+            <Rotulo>Como percebe</Rotulo>
+            <TituloSecao>Cada sinal sozinho parece pouco. Juntos, eles avisam.</TituloSecao>
+            <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {["Dias sem treinar", "Frequência caindo", "Mensalidade atrasada", "Treino desatualizado", "Começo de casa"].map((s) => (
+                <li key={s} className="rounded-2xl border border-linho-3 bg-linho-2/70 p-5 text-tinta-2">{s}</li>
+              ))}
+            </ul>
+          </section>
+
+          <Travessia n={6} de="esquerda" />
+
+          {/* 4. A equipe segura a outra ponta */}
+          <section className={`${largura} py-16`}>
+            <Rotulo>A equipe</Rotulo>
+            <TituloSecao>Recepção, personal, nutricionista e dono olhando para o mesmo aluno.</TituloSecao>
+          </section>
+
+          <Travessia n={9} de="direita" />
+
+          {/* 5. Os primeiros 90 dias */}
+          <section className={`${largura} py-16`}>
+            <Rotulo>Os primeiros 90 dias</Rotulo>
+            <TituloSecao>É no começo que o fio precisa ser segurado com mais força.</TituloSecao>
+          </section>
+
+          <Travessia n={12} de="esquerda" />
+
+          {/* 6. O lado do aluno */}
+          <section className={`${largura} py-16`}>
+            <Rotulo>O aluno</Rotulo>
+            <TituloSecao>Para o aluno, é o app do treino. Para você, é o sinal de que ele está vindo.</TituloSecao>
+          </section>
+
+          <Travessia n={15} de="direita" />
+
+          {/* 7. Quanto vale um aluno que fica */}
+          <section className={`${largura} py-16`}>
+            <Rotulo>O resultado</Rotulo>
+            <TituloSecao>Quanto vale, por mês, cada aluno que fica.</TituloSecao>
+          </section>
+
+          {/* Centro: a demonstração. O fio termina aqui. */}
+          <section className={`${largura} pb-28 pt-24 text-center sm:pb-40`}>
+            <h2 className="titulo-suave text-4xl sm:text-6xl">Veja com os seus olhos.</h2>
+            <p className="mx-auto mt-4 max-w-md text-tinta-3">A demonstração abre o painel do dono com uma academia de exemplo. Nada para instalar.</p>
+            {/* o fio desce pela margem e chega ao botão pela lateral, na altura dele */}
+            <Ponto n={17} className="left-2 bottom-[calc(7rem+25px)] sm:bottom-[calc(10rem+25px)]" />
+            <div className="relative mt-10 inline-block">
+              <Ponto n={18} className="-left-16 top-1/2" />
+              <Ponto n={19} className="left-0 top-1/2" />
+              <BotaoDemo className={botaoPrincipal}>Ver demonstração <ArrowRight size={17} /></BotaoDemo>
+            </div>
+          </section>
+        </Fio>
+      </main>
+
+      <footer className="border-t border-linho-3/70">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-tinta-3 sm:px-10">
+          <span className="titulo-suave text-base text-tinta">{NOME}</span>
+          <VoltarAoComeco className="inline-flex items-center gap-2 hover:text-tinta">
+            <Novelo className="scale-75" /> Voltar ao começo
+          </VoltarAoComeco>
+          <span>Feito com um fio só.</span>
+        </div>
+      </footer>
+    </div>
   );
 }

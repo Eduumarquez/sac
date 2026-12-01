@@ -11,7 +11,41 @@
   --color-marca-700: #1d4ed8;
   --color-marca-800: #1e40af;
   --color-marca-900: #1e3a8a;
+
+  /* ---------- identidade nova (por enquanto só na landing) ----------
+     Papel de linho: o fundo calmo, material, feito à mão.
+     Tinta azul-noite: o labirinto, profundo e confiável.
+     Fio ouro velho: o vínculo. Só aparece no fio e nos momentos de ligação. */
+  --color-linho: #f4efe6;
+  --color-linho-2: #ebe4d6;
+  --color-linho-3: #ddd3c1;
+  --color-tinta: #131a2a;
+  --color-tinta-2: #2b3346;
+  --color-tinta-3: #555d70;
+  --color-tinta-4: #8a8f9c;
+  --color-fio: #b0843a;
+  --color-fio-claro: #d8b36a;
+  --color-fio-escuro: #7f5d22;
+
+  /* estados do aluno: o fio esticado, frouxo ou desfiando */
+  --color-esticado: #3d6b55;
+  --color-frouxo: #b5742a;
+  --color-desfiando: #a33b2c;
+
+  --font-titulo: var(--fonte-fraunces), Georgia, "Times New Roman", serif;
+  --font-texto: var(--fonte-instrument), ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Fraunces com o eixo "soft" ligado: a serifa clássica com as pontas arredondadas. */
+.titulo-suave {
+  font-family: var(--font-titulo);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+
+/* números que não tremem quando mudam */
+.numeros { font-variant-numeric: tabular-nums lining-nums; }
 
 html {
   -webkit-text-size-adjust: 100%;
