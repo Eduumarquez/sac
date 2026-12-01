@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caminhoSuave } from "@/components/landing/Fio";
+import { caminhoSuave } from "../fio";
 
 describe("caminho do fio", () => {
   it("passa por todos os pontos, em ordem", () => {
