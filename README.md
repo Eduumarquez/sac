@@ -10,15 +10,17 @@
 | --- | --- | --- |
 | Matrícula online | `/matricula` | Dados, objetivo, escolha do plano, anamnese (PAR-Q), aceite de termos e consentimento LGPD, pagamento. Atribui personal e nutricionista automaticamente (quem tem menos alunos) e gera as mensalidades. |
 | Academia | `/painel` | Indicadores, lista do dia com risco de evasão e WhatsApp, lista de alunos, financeiro (cobranças em aberto) e ficha 360 do aluno. |
-| Personal | `/personal` | Carteira de alunos com pendências (montar/renovar treino, avaliação), editor de treino por divisões, avaliação física com medidas e gráficos de evolução. |
+| Personal | `/personal` | Carteira de alunos, treinos e avaliações; organiza coberturas de ausência e escolhe o personal substituto. |
 | Nutricionista | `/nutricionista` | Pacientes e retornos, plano alimentar por refeição, registro de consulta (peso, adesão, anotações) e evolução. |
-| Aluno | `/aluno` | Check-in, treino do dia com registro de carga, plano alimentar, próxima consulta, evolução de peso e carga, mensalidades. |
+| Aluno | `/aluno` | Check-in, treino, dieta, evolução e conta; recebe avisos de ausência do personal, horário e substituto. |
 
 ## Modo demonstração
 
 Hoje todos os dados ficam no `localStorage` do navegador (`src/lib/db.ts`), começando com uma academia de exemplo (`src/lib/seed.ts`). O seletor "Entrar como" em cada área simula o login. O botão "Reiniciar demonstração" volta aos dados iniciais.
 
 Para ir para produção, troque a implementação de `src/lib/db.ts` por chamadas ao Supabase, usando as migrações em `supabase/migrations/`. As telas não precisam mudar.
+
+Na área do personal, "Cobertura de ausência" permite informar dia e horário, escolher um substituto e selecionar os alunos afetados. O aviso aparece no app desses alunos e pode ser cancelado pela equipe. A demonstração inclui um exemplo; os dados locais não sincronizam entre dispositivos e não substituem notificações reais.
 
 ## Stack
 
@@ -42,7 +44,7 @@ O painel (`/painel`) já funciona com dados de exemplo, mesmo sem o Supabase con
 Outros comandos:
 
 ```bash
-npm test        # testes do termômetro de risco
+npm test        # executa a suíte de testes
 npm run lint    # verificação de código
 npm run build   # build de produção
 ```
@@ -59,7 +61,7 @@ Por enquanto o app é exportado como site estático (`output: "export"`). Quando
 2. No painel do Supabase, abra **SQL Editor** e execute, em ordem, os arquivos de `supabase/migrations/`.
 3. Copie a URL do projeto e a chave `anon` (em **Project Settings > API**) para o `.env.local`.
 
-Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobrancas`, `treinos`, `exercicios_treino`, `registros_carga` e `contatos_retencao`. Cada tabela tem `academia_id` e uma política RLS para que cada equipe só veja os dados da própria academia.
+Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobrancas`, `treinos`, `exercicios_treino`, `registros_carga`, `contatos_retencao` e as tabelas `coberturas_personal*`. Cada tabela tem `academia_id` e políticas RLS para limitar o acesso à academia e aos dados próprios do aluno.
 
 ## Estrutura
 
@@ -102,6 +104,7 @@ Nível: alto a partir de 50, médio a partir de 25. Os pesos devem ser calibrado
 - [x] Matrícula online com anamnese, LGPD e atribuição de profissionais
 - [x] Painel da academia: lista do dia, alunos, financeiro, ficha 360
 - [x] Área do personal: treinos, avaliação física, evolução
+- [x] Cobertura de ausência com substituto e aviso ao aluno
 - [x] Área da nutricionista: plano alimentar, consultas, retornos
 - [x] App do aluno: check-in, treino, registro de carga, dieta, evolução
 - [ ] Criar projeto no Supabase e trocar `src/lib/db.ts` pelo banco real

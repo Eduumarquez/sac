@@ -10,6 +10,7 @@ import { CabecalhoPagina, Carregando, Etiqueta, EtiquetaRisco, Indicador, Vazio 
 import { SeletorPessoa, usePessoaSelecionada } from "@/components/SeletorPessoa";
 import { ListaCarteira } from "@/components/ListaCarteira";
 import { AgendaEquipe } from "@/components/agenda";
+import { PainelCobertura } from "@/components/coberturas";
 
 export default function AreaPersonal() {
   const db = useBanco();
@@ -64,6 +65,7 @@ export default function AreaPersonal() {
       )}
 
       <div className="mb-6"><AgendaEquipe db={db} profissionalId={eu} dias={3} titulo="Sua agenda" /></div>
+      <div className="mb-6"><PainelCobertura db={db} personalId={eu} /></div>
 
       <ListaCarteira
         vazio={<Vazio>Nenhum aluno atribuído a você ainda. Novos alunos de planos com personal aparecem aqui após a matrícula.</Vazio>}

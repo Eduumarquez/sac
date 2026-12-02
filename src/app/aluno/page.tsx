@@ -20,6 +20,7 @@ import { FluxoCancelamento } from "@/components/retencao";
 import type { Cobranca } from "@/lib/tipos";
 import type { Sensacao } from "@/lib/tipos";
 import { SeletorPessoa, usePessoaSelecionada } from "@/components/SeletorPessoa";
+import { AvisosCobertura } from "@/components/coberturas";
 
 type Aba = "treino" | "agenda" | "dieta" | "evolucao" | "conta";
 const ABAS: { id: Aba; rotulo: string; icone: typeof Dumbbell }[] = [
@@ -110,6 +111,7 @@ export default function AppAluno() {
       {aluno.status === "pausado" && (
         <p className="mb-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">Seu plano está pausado{aluno.pausadoAte ? ` até ${formatarData(aluno.pausadoAte)}` : ""}. Sem cobrança nesse período. Te esperamos na volta!</p>
       )}
+      <AvisosCobertura db={db} alunoId={aluno.id} />
       {/* destaque: sequência e check-in */}
       <section className="rounded-3xl bg-gradient-to-br from-marca-700 to-marca-900 p-5 text-white shadow-lg">
         <div className="flex items-center justify-between">

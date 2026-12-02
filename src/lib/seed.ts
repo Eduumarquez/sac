@@ -186,6 +186,20 @@ export function criarBancoDemo(hoje = new Date()): BancoDados {
       { id: novoId(), alunoId: "a2", data: d(23), responsavelId: "p-rec", resultado: "contatado" as const },
       { id: novoId(), alunoId: "a5", data: d(17), responsavelId: "p-dono", resultado: "contatado" as const },
     ],
+    coberturas: [
+      {
+        id: "cobertura-demo-a3",
+        personalId: "p-pers1",
+        substitutoId: "p-pers2",
+        dia: dataISO(diasAtras(-1, hoje)),
+        inicio: "18:00",
+        fim: "19:00",
+        alunosIds: ["a3"],
+        status: "confirmada",
+        criadaEm: d(0),
+      },
+    ],
+    agendamentosCobertura: [],
     cancelamentos: [
       { id: novoId(), alunoId: "a5", data: d(16), motivo: "tempo" as const, origem: "recepcao" as const, resultado: "treino_curto" as const, detalhe: "Treino de 40 minutos para os dias de plantão", valorMensalCentavos: 17990 },
     ],
