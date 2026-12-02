@@ -46,6 +46,6 @@ body {
 /* espaço para a barra inferior do app do aluno no celular */
 .pb-barra { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 
-@keyframes gaveta-direita { from { transform: translateX(100%); } to { transform: translateX(0); } }
-.animar-gaveta { animation: gaveta-direita 180ms ease-out; }
+@keyframes gaveta-esquerda { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+.animar-gaveta { animation: gaveta-esquerda 180ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .animar-gaveta { animation: none; } }
