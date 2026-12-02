@@ -105,3 +105,9 @@ export function acharConta(db: BancoDados, email: string): Conta | undefined {
   const e = email.trim().toLowerCase();
   return contasDemo(db).find((c) => c.email === e);
 }
+
+/** Id de quem está logado na equipe; na demonstração, a pessoa de exemplo indicada. */
+export function useMeuIdNaEquipe(padraoDemo: string): string {
+  const s = useSessao();
+  return s && s.papel !== "demo" && s.papel !== "aluno" && s.id ? s.id : padraoDemo;
+}

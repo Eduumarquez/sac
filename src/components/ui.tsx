@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { Check, CheckCircle2, ChevronDown, Inbox, Loader2, TriangleAlert, X } from "lucide-react";
 import type { NivelRisco } from "@/lib/risco";
 import { iniciais } from "@/lib/mascaras";
+import { definirAvisoDeFalha } from "@/lib/banco-real";
 
 /* ---------------- estrutura ---------------- */
 
@@ -230,6 +231,7 @@ export function avisar(texto: string) {
 }
 
 export function Avisos() {
+  useEffect(() => { definirAvisoDeFalha(avisar); }, []);
   const lista = useSyncExternalStore(
     (cb) => { ouvintesAvisos.add(cb); return () => ouvintesAvisos.delete(cb); },
     () => avisos,

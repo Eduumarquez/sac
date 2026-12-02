@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useBanco } from "@/lib/db";
+import { useMeuIdNaEquipe } from "@/lib/sessao";
 import { Abas, Cartao, Carregando, GraficoLinha, Vazio } from "@/components/ui";
 import { CabecalhoAluno, Frequencia, HistoricoConsultas, PlanoAlimentarVisual, TreinoVisual } from "@/components/aluno";
 import { EditorPlanoAlimentar, FormConsulta } from "@/components/editores";
@@ -16,6 +17,7 @@ type Aba = "consulta" | "plano" | "exames" | "evolucao" | "treino" | "equipe";
 
 function Detalhe() {
   const db = useBanco();
+  const meuId = useMeuIdNaEquipe("p-nutri1");
   const id = useSearchParams().get("id") ?? "";
   const [aba, setAba] = useState<Aba>("consulta");
   const [editando, setEditando] = useState(false);
@@ -23,7 +25,7 @@ function Detalhe() {
   if (!db) return <Carregando />;
   const aluno = db.alunos.find((a) => a.id === id);
   if (!aluno) return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><Vazio>Paciente não encontrado.</Vazio></main>;
-  const nutriId = aluno.nutricionistaId ?? "p-nutri1";
+  const nutriId = meuId === "p-nutri1" ? aluno.nutricionistaId ?? meuId : meuId;
   const plano = db.planosAlimentares.find((p) => p.alunoId === id && p.ativo);
   const pesos = [
     ...db.consultas.filter((c) => c.alunoId === id && c.pesoKg).map((c) => ({ x: new Date(c.data), y: c.pesoKg! })),

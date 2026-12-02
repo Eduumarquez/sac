@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useBanco } from "@/lib/db";
+import { useMeuIdNaEquipe } from "@/lib/sessao";
 import { Abas, Cartao, Carregando, Vazio } from "@/components/ui";
 import { CabecalhoAluno, EvolucaoCargas, EvolucaoCorporal, Frequencia, PlanoAlimentarVisual, TreinoVisual } from "@/components/aluno";
 import { EditorTreino, FormAvaliacao } from "@/components/editores";
@@ -17,6 +18,7 @@ type Aba = "treino" | "avaliacao" | "evolucao" | "nutricao" | "equipe";
 
 function Detalhe() {
   const db = useBanco();
+  const meuId = useMeuIdNaEquipe("p-pers1");
   const id = useSearchParams().get("id") ?? "";
   const [aba, setAba] = useState<Aba>("treino");
   const [editando, setEditando] = useState(false);
@@ -25,7 +27,7 @@ function Detalhe() {
   const aluno = db.alunos.find((a) => a.id === id);
   if (!aluno) return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><Vazio>Aluno não encontrado.</Vazio></main>;
   const treino = db.treinos.find((t) => t.alunoId === id && t.ativo);
-  const personalId = aluno.personalId ?? "p-pers1";
+  const personalId = meuId === "p-pers1" ? aluno.personalId ?? meuId : meuId;
   const ultimaAltura = db.avaliacoes.filter((a) => a.alunoId === id).sort((a, b) => b.data.localeCompare(a.data))[0]?.alturaCm;
 
   return (

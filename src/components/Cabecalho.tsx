@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Apple, Building2, ClipboardSignature, Dumbbell, LogIn, LogOut, Menu, RotateCcw, ScanLine, ShieldCheck, Smartphone, Stethoscope, Users, X } from "lucide-react";
+import { Apple, Building2, ClipboardSignature, Dumbbell, LogIn, LogOut, Menu, RotateCcw, ScanLine, ShieldCheck, Smartphone, Stethoscope, Tags, Users, X } from "lucide-react";
 import { reiniciarDemo } from "@/lib/db";
 import { ACESSO, NOME_PAPEL, PUBLICAS, sair, useSessao, type Sessao } from "@/lib/sessao";
 import { sairDoSupabase } from "@/lib/supabase/auth";
@@ -15,6 +15,7 @@ export const AREAS: Area[] = [
   { href: "/admin/", rotulo: "Admin da plataforma", icone: ShieldCheck },
   { href: "/painel/", rotulo: "Academia", icone: Building2 },
   { href: "/painel/equipe/", rotulo: "Equipe", icone: Users, dono: "/painel/" },
+  { href: "/painel/planos/", rotulo: "Planos", icone: Tags, dono: "/painel/" },
   { href: "/matricula/", rotulo: "Matrícula", icone: ClipboardSignature },
   { href: "/recepcao/", rotulo: "Recepção", icone: ScanLine },
   { href: "/personal/", rotulo: "Personal", icone: Dumbbell },

@@ -1,13 +1,18 @@
 "use client";
 
 /**
- * Camada de dados do modo demonstração: tudo fica no localStorage do navegador.
- * As funções de escrita têm a mesma forma que terão com o Supabase, então dá para
- * trocar a implementação depois sem mexer nas telas.
+ * Camada de dados das telas.
+ * - Com o Supabase configurado: banco de verdade (`banco-real.ts`).
+ * - Sem ele: modo demonstração, tudo no localStorage do navegador.
+ * As telas usam sempre `useBanco()` e `alterar(fn)`, nos dois modos.
  */
 import { useSyncExternalStore } from "react";
 import type { BancoDados } from "./tipos";
 import { criarBancoDemo } from "./seed";
+import { supabaseConfigurado } from "./supabase/client";
+import { alterarReal, useBancoReal } from "./banco-real";
+
+const REAL = supabaseConfigurado();
 
 const CHAVE = "sac-db-v1";
 const ouvintes = new Set<() => void>();
@@ -56,6 +61,7 @@ function salvar(db: BancoDados) {
 
 /** Aplica uma alteração imutável no banco e avisa as telas. */
 export function alterar(fn: (db: BancoDados) => BancoDados) {
+  if (REAL) { alterarReal(fn); return; }
   cache = fn(carregar());
   salvar(cache);
   ouvintes.forEach((o) => o());
@@ -84,7 +90,9 @@ function assinar(cb: () => void) {
 
 /** Retorna o banco (ou null durante a renderização no servidor). */
 export function useBanco(): BancoDados | null {
-  return useSyncExternalStore(assinar, carregar, () => null);
+  const real = useBancoReal(REAL);
+  const demo = useSyncExternalStore(assinar, REAL ? () => null : carregar, () => null);
+  return REAL ? real : demo;
 }
 
 // ---------- pessoa em uso (login de demonstração), uma por tipo ----------

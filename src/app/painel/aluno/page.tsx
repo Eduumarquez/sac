@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { alterar, useBanco } from "@/lib/db";
+import { useMeuIdNaEquipe } from "@/lib/sessao";
 import { statusCobranca } from "@/lib/regras";
 import { formatarData, formatarDinheiro } from "@/lib/datas";
 import type { StatusAluno } from "@/lib/tipos";
@@ -19,6 +20,7 @@ type Aba = "geral" | "treino" | "corpo" | "nutricao" | "financeiro";
 
 function Ficha() {
   const db = useBanco();
+  const meuId = useMeuIdNaEquipe("p-dono");
   const id = useSearchParams().get("id") ?? "";
   const [aba, setAba] = useState<Aba>("geral");
   const [cancelando, setCancelando] = useState(false);
@@ -70,8 +72,8 @@ function Ficha() {
           </Cartao>
           <div className="space-y-3">
             <Frequencia db={db} alunoId={id} />
-            <MetaAluno db={db} alunoId={id} autorId={aluno.personalId ?? aluno.nutricionistaId ?? "p-dono"} />
-            <EncaminharFisio db={db} alunoId={id} deId="p-rec" />
+            <MetaAluno db={db} alunoId={id} autorId={meuId} />
+            <EncaminharFisio db={db} alunoId={id} deId={meuId} />
             {aluno.status !== "cancelado" && (
               <Cartao titulo="Aluno quer cancelar?">
                 <p className="mb-3 text-sm text-zinc-500">Registre o motivo e ofereça uma alternativa antes de cancelar. O sistema sugere a melhor opção.</p>
@@ -79,7 +81,7 @@ function Ficha() {
               </Cartao>
             )}
           </div>
-          <div className="sm:col-span-2"><LinhaDoTempo db={db} alunoId={id} autorId="p-dono" /></div>
+          <div className="sm:col-span-2"><LinhaDoTempo db={db} alunoId={id} autorId={meuId} /></div>
         </div>
       )}
 
