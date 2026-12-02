@@ -143,6 +143,23 @@ export async function entrarComSupabase(email: string, senha: string): Promise<R
   return { semPerfil: true, email: autenticacao.user.email ?? email, nome: nomeDoUsuario(autenticacao.user, "") };
 }
 
+/** Explica em português por que o cadastro falhou (códigos de erro do Supabase Auth). */
+export function mensagemErroCadastro(codigo?: string, mensagem = ""): string {
+  const c = codigo ?? "";
+  if (c === "email_address_not_authorized" || /not authorized/i.test(mensagem)) {
+    return "O envio de e-mails de confirmação ainda não está liberado no sistema, então não conseguimos criar sua conta agora. Avise a academia e tente de novo mais tarde.";
+  }
+  if (c === "over_email_send_rate_limit" || /email rate limit/i.test(mensagem)) {
+    return "Muitas contas foram criadas na última hora e o envio de e-mails está temporariamente no limite. Tente de novo em alguns minutos.";
+  }
+  if (c === "over_request_rate_limit" || /rate limit/i.test(mensagem)) return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
+  if (c === "email_address_invalid" || /email address .* is invalid/i.test(mensagem)) return "Este e-mail não é aceito. Confira se digitou certo ou use outro e-mail.";
+  if (c === "weak_password" || /password/i.test(mensagem)) return "Senha fraca. Use pelo menos 8 caracteres, misturando letras e números.";
+  if (c === "signup_disabled") return "Novos cadastros estão desativados no momento. Fale com a academia.";
+  if (c === "user_already_exists" || c === "email_exists") return "Já existe uma conta com este e-mail. Entre com sua senha.";
+  return "Não foi possível criar a conta. Confira o e-mail e tente novamente.";
+}
+
 export type ResultadoCadastro = { confirmarEmail: true } | { erro: string };
 
 export function enderecoDeRetorno(origem: string, basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? ""): string {
@@ -160,11 +177,7 @@ export async function cadastrarComSupabase(nome: string, email: string, senha: s
       emailRedirectTo: enderecoDeRetorno(window.location.origin),
     },
   });
-  if (error) {
-    if (/password/i.test(error.message)) return { erro: "Senha fraca. Use pelo menos 8 caracteres, misturando letras e números." };
-    if (/rate limit/i.test(error.message)) return { erro: "Muitas tentativas. Espere alguns minutos e tente de novo." };
-    return { erro: "Não foi possível criar a conta. Confira o e-mail e tente novamente." };
-  }
+  if (error) return { erro: mensagemErroCadastro(error.code, error.message) };
   // Se o e-mail já tinha conta, o Supabase não revela: a pessoa recebe o aviso por e-mail.
   if (data.session) await supabase.auth.signOut();
   return { confirmarEmail: true };
