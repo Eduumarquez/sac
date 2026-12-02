@@ -1,54 +1,71 @@
-# Ambiente de teste
+# Ambiente de teste Blue
 
-A branch **`teste`** é o ambiente de teste do SAC. Ela serve para que outras
-pessoas (e os agentes de IA delas) desenvolvam e testem sem mexer na `main`,
-que é o que está no ar em https://eduumarquez.github.io/sac/.
+A branch **`teste`** é o ambiente Blue: um lugar para validar mudanças sem
+alterar o Green, que é a produção publicada pelo GitHub Pages.
 
-## Como funciona
+## Ambientes e fluxo
 
+| Ambiente | Origem | Publicação |
+| --- | --- | --- |
+| **Green (produção)** | `main` | GitHub Pages: https://eduumarquez.github.io/sac/ |
+| **Blue (teste)** | `teste` | Vercel, em um endereço fixo a configurar (por exemplo, `sac-blue.vercel.app`, sujeito à disponibilidade) |
+| **Prévia de PR** | branch do PR para `teste` | Deploy temporário da Vercel, com URL própria do PR |
+
+O fluxo esperado é:
+
+```text
+pedro/assunto ──PR──▶ teste ──(Eduardo aprova)──PR──▶ main ──▶ Green
+                            └──▶ Blue na Vercel
 ```
-pedro/assunto ──PR──▶ teste ──(Eduardo revisa)──PR──▶ main ──▶ site no ar
-```
 
-- **`main`**: produção. Só o Eduardo faz merge nela. Cada push publica o site.
-- **`teste`**: integração. Recebe os PRs de quem está colaborando. Cada push e
-  cada PR roda testes, lint e build (`.github/workflows/ci-teste.yml`), mas
-  **não publica nada**.
-- **branches de trabalho** (`pedro/...`): criadas a partir da `teste`, uma por
-  assunto.
+- **Green:** `main` é produção. Somente Eduardo leva mudanças para essa branch.
+  Não use Green para testar.
+- **Blue:** cada atualização de `teste` deve atualizar o deploy fixo da Vercel.
+- **Prévia de PR:** a Vercel deve publicar um deploy isolado para cada PR com
+  destino `teste` e comentar seu link no PR.
+- Quando as mudanças estiverem aprovadas no Blue, Eduardo abre um PR de
+  `teste` para `main`.
 
-Quando o que estiver na `teste` estiver bom, o Eduardo abre um PR de `teste`
-para `main`.
+**Estado atual:** o GitHub Pages continua publicando `main`. A integração do
+GitHub com a Vercel e o projeto Vercel ainda precisam ser configurados pelo
+proprietário do repositório. Portanto, o endereço fixo do Blue e as prévias de
+PR ainda não estão disponíveis; não trate os exemplos acima como links ativos.
 
-## Passo a passo para o Pedro
+## Passo a passo para colaboradores
 
-1. Aceite o convite de colaborador do repositório `eduumarquez/sac` no GitHub
-   (chega por e-mail ou em https://github.com/notifications).
-2. Clone já na branch de teste:
+1. Aceite o convite de colaborador do repositório `Eduumarquez/sac`.
+2. Crie uma branch a partir de `teste`, por exemplo `pedro/agenda-avaliacoes`.
+3. Faça as alterações e rode:
    ```bash
-   git clone -b teste https://github.com/eduumarquez/sac.git
-   cd sac
    npm ci
-   cp .env.teste.example .env.local
-   npm run dev
+   npm test
+   npm run lint
+   npm run build
    ```
-3. Peça ao seu agente para seguir o `AGENTS.md` (o Claude Code lê isso sozinho
-   pelo `CLAUDE.md`). Resumo: trabalhar em `pedro/<assunto>` criada a partir da
-   `teste`, e abrir PR **para a `teste`**, nunca para a `main`.
+4. Abra o PR com base em `teste`, nunca em `main`.
+5. Valide o resultado no Blue e/ou na prévia do PR quando esses deploys
+   estiverem configurados.
 
-### Texto pronto para colar no agente do Pedro
+O CI dos PRs para `teste` roda em `.github/workflows/ci-teste.yml`. O workflow
+`.github/workflows/deploy-pages.yml` publica a produção a partir de `main` e
+não deve ser alterado para habilitar o Blue.
 
-> Trabalhe no repositório eduumarquez/sac seguindo o AGENTS.md. Crie sua branch
-> a partir de `origin/teste` (ex.: `pedro/<assunto>`), rode `npm test`,
-> `npm run lint` e `npm run build` antes de abrir o PR, e abra o pull request
-> com base na branch `teste`. Nunca faça push nem PR para a `main`.
+## Proteção e dados
 
-## Dados de teste
+O Blue e as prévias podem ser acessíveis sem login da Vercel para facilitar os
+testes, mas só devem conter dados fictícios. Não conecte esses deploys ao banco
+de produção nem inclua dados reais de alunos. A proteção pública só deve ser
+desabilitada para os ambientes Blue e de PR, nunca como mudança no Green.
 
-O app ainda roda em modo demonstração: os dados ficam no navegador de quem está
-testando (`localStorage`), começando com uma academia de exemplo. Cada pessoa
-tem os próprios dados e nada é compartilhado com a produção.
+Atualmente, a demonstração guarda os dados no `localStorage` de cada navegador.
+Quando o Supabase for conectado, o Blue e as prévias devem usar um projeto ou
+branch de banco separado, com credenciais próprias de teste. Nunca reutilize a
+URL/chave do projeto de produção. Não exponha chaves `service_role` no cliente,
+em variáveis `NEXT_PUBLIC_*`, no Git ou em comentários.
 
-Quando o Supabase for ligado, crie um projeto (ou uma branch do Supabase)
-separado só para teste e coloque a URL e a chave dele no `.env.local` de quem
-trabalha na `teste`.
+## Texto para encaminhar a um agente
+
+> Siga `AGENTS.md`. Crie sua branch a partir de `origin/teste`, rode os testes,
+> lint e build, e abra o PR com base em `teste`. Nunca faça push, merge ou PR
+> para `main`. Use somente dados fictícios e o Supabase de teste, quando
+> configurado.
