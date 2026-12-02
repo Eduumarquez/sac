@@ -1,0 +1,75 @@
+name: Backup do banco
+
+# Todo dia: copia o banco (esquema public + contas de login), restaura a cópia
+# num PostgreSQL vazio para conferir que ela funciona, e guarda a cópia
+# criptografada por 14 dias nos artefatos desta execução.
+# Precisa de dois segredos do repositório (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL    conexão "Session pooler" do Supabase (com a senha do banco)
+#   BACKUP_PASSPHRASE  senha para criptografar a cópia (guarde fora do GitHub)
+on:
+  schedule:
+    - cron: "23 6 * * *" # 03:23 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: teste
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      PG_BIN: /usr/lib/postgresql/17/bin
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir configuração
+        id: config
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Backup ainda não configurado: faltam os segredos SUPABASE_DB_URL e BACKUP_PASSPHRASE."
+            echo "pronto=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "pronto=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Instalar cliente PostgreSQL 17
+        if: steps.config.outputs.pronto == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Gerar backup
+        if: steps.config.outputs.pronto == 'true'
+        run: bash scripts/backup/gerar.sh backup
+      - name: Testar restauração
+        if: steps.config.outputs.pronto == 'true'
+        run: bash scripts/backup/testar-restauracao.sh backup "postgresql://postgres:teste@localhost:5432/postgres"
+      - name: Criptografar
+        if: steps.config.outputs.pronto == 'true'
+        run: |
+          dia=$(date -u +%F)
+          tar -C backup -czf "backup-$dia.tar.gz" publico.dump contas.dump contagens-origem.txt
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
+            --symmetric --cipher-algo AES256 -o "backup-$dia.tar.gz.gpg" "backup-$dia.tar.gz"
+          rm -rf backup "backup-$dia.tar.gz"
+      - uses: actions/upload-artifact@v4
+        if: steps.config.outputs.pronto == 'true'
+        with:
+          name: backup-${{ github.run_id }}
+          path: backup-*.tar.gz.gpg
+          retention-days: 14
+          if-no-files-found: error

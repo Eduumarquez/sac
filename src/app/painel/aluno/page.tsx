@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { alterar, useBanco } from "@/lib/db";
-import { useMeuIdNaEquipe } from "@/lib/sessao";
+import { useMeuIdNaEquipe, useSessao } from "@/lib/sessao";
+import { DadosDoAlunoLgpd, DocumentosAluno, HistoricoAlteracoes } from "@/components/dados-aluno";
 import { statusCobranca } from "@/lib/regras";
 import { formatarData, formatarDinheiro } from "@/lib/datas";
 import type { StatusAluno } from "@/lib/tipos";
@@ -21,6 +22,8 @@ type Aba = "geral" | "treino" | "corpo" | "nutricao" | "financeiro";
 function Ficha() {
   const db = useBanco();
   const meuId = useMeuIdNaEquipe("p-dono");
+  const sessao = useSessao();
+  const ehDono = sessao?.papel === "dono" || sessao?.papel === "demo";
   const id = useSearchParams().get("id") ?? "";
   const [aba, setAba] = useState<Aba>("geral");
   const [cancelando, setCancelando] = useState(false);
@@ -82,6 +85,9 @@ function Ficha() {
             )}
           </div>
           <div className="sm:col-span-2"><LinhaDoTempo db={db} alunoId={id} autorId={meuId} /></div>
+          {ehDono && <DocumentosAluno alunoId={id} />}
+          {ehDono && <HistoricoAlteracoes alunoId={id} />}
+          {ehDono && aluno.nome !== "Aluno anônimo" && <div className="sm:col-span-2"><DadosDoAlunoLgpd alunoId={id} nome={aluno.nome} /></div>}
         </div>
       )}
 

@@ -13,10 +13,12 @@ import { SessaoTreino } from "@/components/treino";
 import { LojaAluno } from "@/components/loja";
 import { TREINOS_FORA } from "@/lib/exercicios";
 import { SENSACOES, emojiSensacao } from "@/components/equipe";
-import { AgendaDoAluno } from "@/components/agenda";
+import { AgendaDoAluno, LembretesAgenda } from "@/components/agenda";
 import { Modal, PagarPix, QR } from "@/components/cobranca";
 import { BarraMeta } from "@/components/meta";
 import { FluxoCancelamento } from "@/components/retencao";
+import { PrivacidadeAluno } from "@/components/privacidade";
+import { DocumentosAluno } from "@/components/dados-aluno";
 import type { Cobranca } from "@/lib/tipos";
 import type { Sensacao } from "@/lib/tipos";
 import { SeletorPessoa, usePessoaSelecionada } from "@/components/SeletorPessoa";
@@ -112,6 +114,7 @@ export default function AppAluno() {
         <p className="mb-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">Seu plano está pausado{aluno.pausadoAte ? ` até ${formatarData(aluno.pausadoAte)}` : ""}. Sem cobrança nesse período. Te esperamos na volta!</p>
       )}
       <AvisosCobertura db={db} alunoId={aluno.id} />
+      <LembretesAgenda db={db} alunoId={aluno.id} />
       {/* destaque: sequência e check-in */}
       <section className="rounded-3xl bg-gradient-to-br from-marca-700 to-marca-900 p-5 text-white shadow-lg">
         <div className="flex items-center justify-between">
@@ -298,6 +301,8 @@ export default function AppAluno() {
                 <li className="flex justify-between"><span className="text-zinc-500">Nutricionista</span><span>{nutri?.nome ?? "—"}</span></li>
               </ul>
             </Cartao>
+            <DocumentosAluno alunoId={aluno.id} />
+            <PrivacidadeAluno db={db} alunoId={aluno.id} />
             <button onClick={() => setCancelando(true)} className="w-full py-3 text-center text-sm text-zinc-400 hover:text-zinc-600">Cancelar meu plano</button>
           </div>
         )}

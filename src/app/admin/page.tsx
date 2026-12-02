@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Building2, CircleDollarSign, Megaphone, Repeat, TrendingDown, UserPlus, Users, Video } from "lucide-react";
+import { Bug, Building2, CircleDollarSign, Megaphone, Repeat, TrendingDown, UserPlus, Users, Video } from "lucide-react";
 import { Botao, CabecalhoPagina, Campo, Carregando, Cartao, Confirmacao, Etiqueta, Indicador, avisar, estiloInput } from "@/components/ui";
 import { formatarDinheiro } from "@/lib/datas";
 import { calcularMetricas, mesDe, reaisParaCentavos } from "@/lib/metricas-plataforma";
@@ -19,12 +19,14 @@ type AcademiaAdmin = {
 type DonoAdmin = { academia_id: string; nome: string; papel: string; papeis: string[] | null };
 type GastoAdmin = { id: string; mes: string; canal: string; valor_centavos: number };
 type ContasMes = { mes: string; contas: number; confirmadas: number };
+type ErroApp = { id: number; criado_em: string; pagina: string; mensagem: string; navegador: string | null };
 type DadosAdmin = {
   academias: AcademiaAdmin[];
   donos: DonoAdmin[];
   alunosPorAcademia: Map<string, number>;
   gastos: GastoAdmin[];
   contas: ContasMes[];
+  erros: ErroApp[];
 };
 type Acao =
   | { tipo: "bloqueio"; academia: AcademiaAdmin }
@@ -32,12 +34,13 @@ type Acao =
 
 async function carregarDados(): Promise<DadosAdmin> {
   const supabase = criarClienteNavegador();
-  const [academias, equipe, alunos, gastos, contas] = await Promise.all([
+  const [academias, equipe, alunos, gastos, contas, erros] = await Promise.all([
     supabase.from("academias").select("id,nome,ativo,criado_em,cancelada_em,valor_assinatura_centavos").order("criado_em", { ascending: false }),
     supabase.from("equipe").select("academia_id,nome,papel,papeis"),
     supabase.from("alunos").select("academia_id").neq("status", "cancelado"),
     supabase.from("gastos_aquisicao").select("id,mes,canal,valor_centavos").order("mes", { ascending: false }),
     supabase.rpc("admin_contas_por_mes"),
+    supabase.from("erros_app").select("id,criado_em,pagina,mensagem,navegador").order("criado_em", { ascending: false }).limit(30),
   ]);
   const erro = academias.error ?? equipe.error ?? alunos.error ?? gastos.error ?? contas.error;
   if (erro) throw new Error("Não foi possível carregar os dados da plataforma. Confirme que sua conta é admin.");
@@ -50,6 +53,7 @@ async function carregarDados(): Promise<DadosAdmin> {
     donos: ((equipe.data ?? []) as DonoAdmin[]).filter((m) => m.papel === "dono" || m.papeis?.includes("dono")),
     alunosPorAcademia,
     gastos: (gastos.data ?? []) as GastoAdmin[],
+    erros: erros.error ? [] : ((erros.data ?? []) as ErroApp[]),
     contas: ((contas.data ?? []) as ContasMes[]).map((c) => ({ ...c, contas: Number(c.contas), confirmadas: Number(c.confirmadas) })),
   };
 }
@@ -119,6 +123,7 @@ export default function AdminPlataforma() {
   const totalAlunos = [...dados.alunosPorAcademia.values()].reduce((s, n) => s + n, 0);
   const totalContas = dados.contas.reduce((s, c) => s + c.contas, 0);
   const contasMes = dados.contas.find((c) => c.mes.slice(0, 7) === mesDe(new Date()))?.contas ?? 0;
+  const errosDia = dados.erros.filter((e) => Date.now() - new Date(e.criado_em).getTime() < 86_400_000).length;
   const semPreco = dados.academias.some((a) => !a.cancelada_em && !a.valor_assinatura_centavos);
 
   return (
@@ -200,6 +205,19 @@ export default function AdminPlataforma() {
                     <span className="min-w-0 flex-1 truncate">{g.canal}</span>
                     <span className="font-medium">{formatarDinheiro(g.valor_centavos)}</span>
                     <button className="text-xs text-zinc-400 hover:text-red-700" onClick={() => void apagarGasto(g.id)} aria-label={`Apagar gasto ${g.canal}`}>apagar</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Cartao>
+
+          <Cartao titulo={`Erros no app · ${errosDia} nas últimas 24h`} icone={<Bug size={18} />}>
+            {!dados.erros.length ? <p className="text-sm text-zinc-500">Nenhum erro registrado.</p> : (
+              <ul className="max-h-80 divide-y divide-zinc-100 overflow-y-auto text-sm">
+                {dados.erros.map((e) => (
+                  <li key={e.id} className="py-2">
+                    <p className="break-words font-medium text-zinc-800">{e.mensagem}</p>
+                    <p className="text-xs text-zinc-500">{new Date(e.criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} · {e.pagina}</p>
                   </li>
                 ))}
               </ul>

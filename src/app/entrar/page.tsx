@@ -84,6 +84,7 @@ export default function Entrar() {
           <Campo rotulo="E-mail"><input type="email" autoComplete="username" required className={estiloInput} value={email} onChange={(e) => { setEmail(e.target.value); setErro(""); setOpcoes([]); }} placeholder="voce@exemplo.com" /></Campo>
           <Campo rotulo="Senha"><input type="password" autoComplete="current-password" required className={estiloInput} value={senha} onChange={(e) => { setSenha(e.target.value); setErro(""); setOpcoes([]); }} /></Campo>
           {erro && <p role="alert" className="text-sm text-red-700">{erro}</p>}
+          {supabaseAtivo && <p className="text-right text-sm"><Link href="/recuperar-senha/" className="font-medium text-marca-700 hover:underline">Esqueci minha senha</Link></p>}
           {!supabaseAtivo && !modoDemo && <p role="status" className="text-sm text-amber-800">O acesso por senha está temporariamente indisponível neste site.</p>}
           <Botao type="submit" className="w-full" disabled={carregando || (!supabaseAtivo && !modoDemo)} icone={<LogIn size={18} />}>{carregando ? "Verificando..." : "Entrar"}</Botao>
           {modoDemo && <p className="text-xs text-zinc-500">Modo demonstração: qualquer senha funciona para as contas de teste.</p>}

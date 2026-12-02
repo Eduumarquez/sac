@@ -60,11 +60,13 @@ function salvar(db: BancoDados) {
 }
 
 /** Aplica uma alteração imutável no banco e avisa as telas. */
-export function alterar(fn: (db: BancoDados) => BancoDados) {
-  if (REAL) { alterarReal(fn); return; }
+/** Aplica a alteração; a promessa diz se ela foi gravada (no banco de verdade, pode ser recusada). */
+export function alterar(fn: (db: BancoDados) => BancoDados): Promise<boolean> {
+  if (REAL) return alterarReal(fn);
   cache = fn(carregar());
   salvar(cache);
   ouvintes.forEach((o) => o());
+  return Promise.resolve(true);
 }
 
 export function reiniciarDemo() {

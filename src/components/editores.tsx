@@ -24,8 +24,7 @@ export function EditorTreino({ alunoId, personalId, atual, aoSalvar }: { alunoId
       .map((d) => ({ ...d, exercicios: d.exercicios.filter((e) => e.exercicio.trim()) }))
       .filter((d) => d.exercicios.length);
     const novo: Treino = { id: novoId(), alunoId, personalId, nome: "Treino atual", criadoEm: isoAgora(), ativo: true, divisoes: limpas };
-    alterar((db) => ({ ...db, treinos: [...db.treinos.map((t) => (t.alunoId === alunoId ? { ...t, ativo: false } : t)), novo] }));
-    avisar("Treino salvo. O aluno já vê no app.");
+    void alterar((db) => ({ ...db, treinos: [...db.treinos.map((t) => (t.alunoId === alunoId ? { ...t, ativo: false } : t)), novo] })).then((ok) => { if (ok) avisar("Treino salvo. O aluno já vê no app."); });
     aoSalvar();
   }
 
@@ -70,7 +69,7 @@ export function FormAvaliacao({ alunoId, personalId, alturaAnterior, aoSalvar }:
   const bio: [string, string][] = [["magra", "Massa magra (kg)"], ["muscular", "Massa muscular (kg)"], ["agua", "Água corporal (%)"], ["visceral", "Gordura visceral (nível)"], ["tmb", "Metabolismo basal (kcal)"]];
   const campos: [string, string][] = [["peso", "Peso (kg)"], ["altura", "Altura (cm)"], ["gordura", "Gordura (%)"], ["cintura", "Cintura (cm)"], ["quadril", "Quadril (cm)"], ["braco", "Braço (cm)"], ["coxa", "Coxa (cm)"]];
   function salvar() {
-    alterar((db) => ({
+    void alterar((db) => ({
       ...db,
       avaliacoes: [...db.avaliacoes, {
         id: novoId(), alunoId, personalId, data: isoAgora(), pesoKg: n("peso")!, alturaCm: n("altura")!, gorduraPct: n("gordura"),
@@ -78,8 +77,7 @@ export function FormAvaliacao({ alunoId, personalId, alturaAnterior, aoSalvar }:
         massaMagraKg: n("magra"), massaMuscularKg: n("muscular"), aguaPct: n("agua"), gorduraVisceral: n("visceral"), metabolismoBasalKcal: n("tmb"),
         origem: bio.some(([k]) => v[k]) ? "bioimpedancia" : "manual",
       }],
-    }));
-    avisar("Avaliação registrada");
+    })).then((ok) => { if (ok) avisar("Avaliação registrada"); });
     aoSalvar();
   }
   return (
@@ -171,8 +169,7 @@ export function EditorPlanoAlimentar({ alunoId, nutricionistaId, atual, aoSalvar
       id: novoId(), alunoId, nutricionistaId, criadoEm: isoAgora(), ativo: true, metaKcal: meta,
       proteinaG: prot, restricoes, refeicoes: refeicoes.filter((r) => r.itens.trim()).sort((a, b) => a.horario.localeCompare(b.horario)), orientacoes: orients.map((o) => (/[.!?]$/.test(o) ? o : `${o}.`)).join(" "),
     };
-    alterar((db) => ({ ...db, planosAlimentares: [...db.planosAlimentares.map((p) => (p.alunoId === alunoId ? { ...p, ativo: false } : p)), novo] }));
-    avisar("Plano alimentar salvo");
+    void alterar((db) => ({ ...db, planosAlimentares: [...db.planosAlimentares.map((p) => (p.alunoId === alunoId ? { ...p, ativo: false } : p)), novo] })).then((ok) => { if (ok) avisar("Plano alimentar salvo"); });
     aoSalvar();
   }
   const diferenca = soma.kcal - meta;
@@ -230,11 +227,10 @@ export function FormConsulta({ alunoId, nutricionistaId, aoSalvar }: { alunoId: 
   const [notas, setNotas] = useState<string[]>([]);
   const [retorno, setRetorno] = useState(dataISO(new Date(Date.now() + 30 * 86_400_000)));
   function salvar() {
-    alterar((db) => ({
+    void alterar((db) => ({
       ...db,
       consultas: [...db.consultas, { id: novoId(), alunoId, nutricionistaId, data: isoAgora(), pesoKg: peso ? Number(peso.replace(",", ".")) : undefined, adesao, anotacoes: notas.map((n) => n.replace(/\.$/, "")).join(". ") + ".", proximoRetorno: retorno || undefined }],
-    }));
-    avisar("Consulta registrada");
+    })).then((ok) => { if (ok) avisar("Consulta registrada"); });
     aoSalvar();
   }
   return (

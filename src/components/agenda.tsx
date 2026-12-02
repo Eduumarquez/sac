@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, CalendarPlus, Check, ClipboardCheck, Apple, Users } from "lucide-react";
+import { BellRing, CalendarDays, CalendarPlus, Check, ClipboardCheck, Apple, Users } from "lucide-react";
 import { alterar } from "@/lib/db";
 import type { Agendamento, Aula, BancoDados } from "@/lib/tipos";
 import { dataISO, horariosEntre, novoId } from "@/lib/datas";
@@ -177,5 +177,27 @@ export function AgendaDoAluno({ db, alunoId }: { db: BancoDados; alunoId: string
         </div>
       </section>
     </div>
+  );
+}
+
+/** Lembrete no topo do app: compromissos do aluno nas próximas 48 horas. */
+export function LembretesAgenda({ db, alunoId, agora = new Date() }: { db: BancoDados; alunoId: string; agora?: Date }) {
+  const limite = agora.getTime() + 48 * 3_600_000;
+  const dentro = (inicio: string) => { const t = new Date(inicio).getTime(); return t >= agora.getTime() && t <= limite; };
+  const prof = (id: string) => db.profissionais.find((p) => p.id === id)?.nome.split(" ")[0] ?? "";
+  const itens = [
+    ...db.agendamentos.filter((g) => g.alunoId === alunoId && g.status === "marcado" && dentro(g.inicio))
+      .map((g) => ({ id: g.id, inicio: g.inicio, texto: `${g.tipo === "avaliacao" ? "Avaliação física" : "Consulta com a nutri"}${prof(g.profissionalId) ? ` com ${prof(g.profissionalId)}` : ""}` })),
+    ...db.aulas.filter((a) => a.inscritos.includes(alunoId) && dentro(a.inicio))
+      .map((a) => ({ id: a.id, inicio: a.inicio, texto: `Aula de ${a.nome}` })),
+  ].sort((a, b) => new Date(a.inicio).getTime() - new Date(b.inicio).getTime());
+  if (!itens.length) return null;
+  return (
+    <section aria-label="Lembretes" className="mb-3 rounded-2xl border border-marca-100 bg-marca-50 p-3">
+      <p className="flex items-center gap-2 text-sm font-semibold text-marca-900"><BellRing size={16} /> Não esqueça</p>
+      <ul className="mt-1.5 space-y-1 text-sm text-marca-900">
+        {itens.map((i) => <li key={i.id}>{i.texto}: <strong>{rotuloDia(i.inicio).toLowerCase()} às {hora(i.inicio)}</strong></li>)}
+      </ul>
+    </section>
   );
 }

@@ -18,6 +18,7 @@ import type {
 } from "./tipos";
 import { useSessao } from "./sessao";
 import { criarClienteNavegador } from "./supabase/client";
+import { registrarErro } from "./monitoramento";
 
 export type Linha = Record<string, unknown>;
 
@@ -332,7 +333,10 @@ async function carregar(chave: string, academiaId: string, nomeAcademia: string)
     estado = { chave, academiaId, db: montarBanco(nomeAcademia, porTabela) };
     avisarTelas();
   } catch {
-    if (carregando === chave) aoFalhar("Não foi possível carregar os dados da academia. Atualize a página.");
+    if (carregando === chave) {
+      aoFalhar("Não foi possível carregar os dados da academia. Atualize a página.");
+      void registrarErro("Falha ao carregar os dados da academia");
+    }
   } finally {
     if (carregando === chave) carregando = "";
   }
@@ -365,22 +369,43 @@ async function gravar(mudancas: Mudanca[], academiaId: string) {
   }
 }
 
-/** Aplica a alteração na tela na hora e grava no banco em seguida, em ordem. */
-export function alterarReal(fn: (db: BancoDados) => BancoDados) {
+/** Mensagem para quem usa o sistema quando o banco recusa uma gravação. */
+export function mensagemFalhaGravacao(erro: { code?: string; message?: string } | null | undefined): string {
+  const codigo = erro?.code ?? "";
+  const texto = erro?.message ?? "";
+  if (codigo === "42501" || /row-level security|permission/i.test(texto)) return "Seu perfil não tem permissão para esta alteração. Ela foi desfeita.";
+  if (codigo === "23514" || codigo === "P0001") return `${texto} A alteração foi desfeita.`;
+  if (codigo === "23505") {
+    if (/checkins_um_por_dia/.test(texto)) return "Este aluno já fez check-in hoje.";
+    if (/alunos_email_ativo_unico/.test(texto)) return "Já existe um aluno ativo com este e-mail nesta academia. A matrícula não foi salva.";
+    return "Já existe um registro igual a este. A alteração foi desfeita.";
+  }
+  return "Não foi possível salvar a alteração. Os dados foram recarregados.";
+}
+
+/**
+ * Aplica a alteração na tela na hora e grava no banco em seguida, em ordem.
+ * A promessa diz se o banco aceitou (false: aviso mostrado e dados recarregados).
+ */
+export function alterarReal(fn: (db: BancoDados) => BancoDados): Promise<boolean> {
   const { db: antes, academiaId } = estado;
-  if (!antes) return;
+  if (!antes) return Promise.resolve(false);
   const depois = fn(antes);
   estado = { ...estado, db: depois };
   avisarTelas();
   const mudancas = diferencas(antes, depois, academiaId);
-  if (!mudancas.length) return;
-  fila = fila.then(() => gravar(mudancas, academiaId)).catch((erro: { code?: string; message?: string }) => {
-    const semPermissao = erro?.code === "42501" || /row-level security|permission/i.test(erro?.message ?? "");
-    aoFalhar(semPermissao
-      ? "Seu perfil não tem permissão para esta alteração. Ela foi desfeita."
-      : "Não foi possível salvar a alteração. Os dados foram recarregados.");
+  if (!mudancas.length) return Promise.resolve(true);
+  const resultado = fila.then(() => gravar(mudancas, academiaId)).then(() => true, (erro: { code?: string; message?: string }) => {
+    aoFalhar(mensagemFalhaGravacao(erro));
+    // Recusas esperadas (regras, permissão, duplicidade) não são erro do sistema.
+    if (!["42501", "23514", "23505", "P0001"].includes(erro?.code ?? "")) {
+      void registrarErro(`Falha ao gravar: ${erro?.message ?? "sem mensagem"}`, `código ${erro?.code ?? "?"}; tabelas ${mudancas.map((m) => m.tabela).join(", ")}`);
+    }
     recarregarBancoReal();
+    return false;
   });
+  fila = resultado.then(() => undefined);
+  return resultado;
 }
 
 function assinar(cb: () => void) {

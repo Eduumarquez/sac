@@ -37,6 +37,7 @@ export function CabecalhoAluno({ db, alunoId }: { db: BancoDados; alunoId: strin
             <Etiqueta>Plano {plano?.nome}</Etiqueta>
             {restricoes.length > 0 && <Etiqueta cor="vermelho"><TriangleAlert size={12} /> {restricoes.join(", ")}</Etiqueta>}
             <Etiqueta>{diasEntre(new Date(a.matriculadoEm), new Date())} dias de casa</Etiqueta>
+            {!a.consentimentoSaudeEm && <Etiqueta cor="amarelo"><TriangleAlert size={12} /> Sem autorização para dados de saúde</Etiqueta>}
           </div>
           <p className="mt-2 text-sm text-zinc-500">
             {personal ? `Personal: ${personal.nome}` : "Professor do salão"}{nutri ? ` · Nutri: ${nutri.nome}` : ""}

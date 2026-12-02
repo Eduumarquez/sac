@@ -12,6 +12,7 @@ import { LinhaDoTempo } from "@/components/equipe";
 import { MetaAluno } from "@/components/meta";
 import { AgendarAtendimento } from "@/components/agenda";
 import { ExamesAluno } from "@/components/saude";
+import { DocumentosAluno, HistoricoAlteracoes } from "@/components/dados-aluno";
 
 type Aba = "consulta" | "plano" | "exames" | "evolucao" | "treino" | "equipe";
 
@@ -42,6 +43,7 @@ function Detalhe() {
 
       {aba === "exames" && <ExamesAluno db={db} alunoId={id} quem="nutricionista" />}
       {aba === "equipe" && <LinhaDoTempo db={db} alunoId={id} autorId={nutriId} />}
+      {aba === "equipe" && <div className="grid gap-3 xl:grid-cols-2"><DocumentosAluno alunoId={id} /><HistoricoAlteracoes alunoId={id} /></div>}
 
       {aba === "consulta" && (
         <div className="grid gap-3 sm:grid-cols-2">

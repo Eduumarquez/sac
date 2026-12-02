@@ -6,6 +6,7 @@ import { Apple, Barcode, Check, CreditCard, Dumbbell, PartyPopper, QrCode, Shiel
 import { alterar, definirPerfil, useBanco } from "@/lib/db";
 import { entrar, useSessao } from "@/lib/sessao";
 import { supabaseConfigurado } from "@/lib/supabase/client";
+import { VERSAO_TERMO_SAUDE } from "@/lib/lgpd";
 import { PERGUNTAS_PARQ, gerarCobrancas, precisaAtestado, profissionalMenosOcupado } from "@/lib/regras";
 import { formatarDinheiro, isoAgora, novoId } from "@/lib/datas";
 import { cpfValido, emailValido, mascaraCPF, mascaraTelefone, telefoneValido } from "@/lib/mascaras";
@@ -45,6 +46,7 @@ export default function Matricula() {
   const sessaoAtual = useSessao();
   const [passo, setPasso] = useState(0);
   const [tentou, setTentou] = useState(false);
+  const [salvando, setSalvando] = useState(false);
   const [concluido, setConcluido] = useState<Aluno | null>(null);
   const [f, setF] = useState<Form>(VAZIO);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }));
@@ -93,11 +95,11 @@ export default function Matricula() {
     if (!passoValido) { setTentou(true); return; }
     setTentou(false);
     if (passo < PASSOS.length - 1) { setPasso(passo + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }
-    else finalizar();
+    else void finalizar();
   }
 
-  function finalizar() {
-    if (!db) return;
+  async function finalizar() {
+    if (!db || salvando) return;
     const agora = new Date();
     const personal = plano.incluiPersonal ? profissionalMenosOcupado(db, "personal") : undefined;
     const nutri = plano.incluiNutricionista ? profissionalMenosOcupado(db, "nutricionista") : undefined;
@@ -108,12 +110,15 @@ export default function Matricula() {
     };
     const cobrancas = gerarCobrancas(aluno, plano, agora);
     cobrancas[0] = { ...cobrancas[0], status: "pago", pagoEm: agora.toISOString(), metodo: f.metodo };
-    alterar((d) => ({
+    setSalvando(true);
+    const gravou = await alterar((d) => ({
       ...d,
       alunos: [...d.alunos, aluno],
       anamneses: [...d.anamneses, { alunoId: aluno.id, data: isoAgora(), respostas: f.parq, lesoes: f.lesoes, medicamentos: f.medicamentos, observacoes: "" }],
       cobrancas: [...d.cobrancas, ...cobrancas],
     }));
+    setSalvando(false);
+    if (!gravou) return;
     definirPerfil({ tipo: "aluno", id: aluno.id });
     if (!sessaoAtual) entrar({ papel: "aluno", id: aluno.id, nome: aluno.nome });
     setConcluido(aluno);
@@ -277,7 +282,7 @@ export default function Matricula() {
                 </label>
                 <label className={`mt-1 flex gap-3 rounded-xl p-2 text-sm ${tentou && !f.consentimentoSaude ? "bg-red-50" : ""}`}>
                   <input type="checkbox" className="mt-0.5 h-5 w-5 accent-marca-700" checked={f.consentimentoSaude} onChange={(e) => set("consentimentoSaude", e.target.checked)} />
-                  Autorizo a equipe da academia a usar meus dados de saúde (anamnese, medidas e evolução) para meu acompanhamento, conforme a LGPD.
+                  <span>Autorizo a equipe da academia a usar meus dados de saúde (anamnese, medidas e evolução) para meu acompanhamento, conforme a LGPD. <span className="text-zinc-500">Posso revogar quando quiser pelo app, em Loja e conta › Minha conta. Termo {VERSAO_TERMO_SAUDE}.</span></span>
                 </label>
               </Cartao>
             </>
@@ -296,7 +301,7 @@ export default function Matricula() {
                 <span className="text-sm text-zinc-500">Hoje</span>
                 <span className="text-xl font-bold">{formatarDinheiro(plano.valorCentavos)}</span>
               </div>
-              <Botao className="mt-4 w-full" onClick={avancar}>{passo < PASSOS.length - 1 ? "Continuar" : "Pagar e concluir"}</Botao>
+              <Botao className="mt-4 w-full" onClick={avancar} disabled={salvando}>{passo < PASSOS.length - 1 ? "Continuar" : salvando ? "Salvando..." : "Pagar e concluir"}</Botao>
               {passo > 0 && <Botao variante="fantasma" className="mt-1 w-full" onClick={() => setPasso(passo - 1)}>Voltar</Botao>}
               {tentou && !passoValido && <p className="mt-2 text-center text-xs text-red-600">Confira os campos destacados.</p>}
             </Cartao>
@@ -312,7 +317,7 @@ export default function Matricula() {
             <p className="text-xs text-zinc-500">{plano.nome}</p>
             <p className="font-bold">{formatarDinheiro(plano.valorCentavos)}</p>
           </div>
-          <Botao onClick={avancar}>{passo < PASSOS.length - 1 ? "Continuar" : "Pagar e concluir"}</Botao>
+          <Botao onClick={avancar} disabled={salvando}>{passo < PASSOS.length - 1 ? "Continuar" : salvando ? "Salvando..." : "Pagar e concluir"}</Botao>
         </div>
         {tentou && !passoValido && <p className="mt-1 text-center text-xs text-red-600">Confira os campos destacados.</p>}
       </div>

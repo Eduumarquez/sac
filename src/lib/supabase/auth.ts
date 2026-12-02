@@ -204,3 +204,29 @@ export async function sairDoSupabase(): Promise<string | null> {
     return "Não foi possível conectar ao serviço de autenticação para encerrar a sessão.";
   }
 }
+
+/** Manda o e-mail com o link para criar uma senha nova. */
+export async function pedirRecuperacaoSenha(email: string): Promise<{ ok: true } | { erro: string }> {
+  if (!supabaseConfigurado()) return { erro: "A recuperação de senha ainda não está disponível neste site." };
+  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const { error } = await criarClienteNavegador().auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+    redirectTo: `${window.location.origin}${base}/nova-senha/`,
+  });
+  // Por segurança, não dizemos se o e-mail tem conta: só os erros de envio aparecem.
+  if (error) return { erro: mensagemErroCadastro(error.code, error.message) };
+  return { ok: true };
+}
+
+/** Grava a senha nova de quem abriu o link do e-mail. */
+export async function definirNovaSenha(senha: string): Promise<{ ok: true } | { erro: string }> {
+  const supabase = criarClienteNavegador();
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) return { erro: "O link expirou ou já foi usado. Peça um novo em \"Esqueci minha senha\"." };
+  const { error } = await supabase.auth.updateUser({ password: senha });
+  if (error) {
+    if (error.code === "same_password") return { erro: "A senha nova precisa ser diferente da anterior." };
+    return { erro: mensagemErroCadastro(error.code, error.message) };
+  }
+  await supabase.auth.signOut();
+  return { ok: true };
+}
