@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, PlayCircle, Repeat2, Timer, X } from "lucide-react";
+import { Check, ChevronDown, Repeat2, Timer, X } from "lucide-react";
 import type { DivisaoTreino, RegistroCarga } from "@/lib/tipos";
-import { infoExercicio, linkVideo } from "@/lib/exercicios";
+import { infoExercicio } from "@/lib/exercicios";
 import { BarraProgresso, Cartao } from "./ui";
+import { VideoExercicio } from "./VideoExercicio";
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -124,9 +125,7 @@ export function SessaoTreino({ divisao, ultimasCargas, comCarga, aoConcluir, aoR
                         <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{info.grupo} · como fazer</p>
                         <ol className="list-decimal space-y-1 pl-5 text-zinc-700">{info.passos.map((p) => <li key={p}>{p}</li>)}</ol>
                         <p className="rounded-lg bg-amber-50 p-2 text-amber-900"><strong>Dica:</strong> {info.dica}</p>
-                        <a href={linkVideo(nome)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-medium text-marca-700 hover:underline">
-                          <PlayCircle size={18} /> Ver vídeos da execução
-                        </a>
+                        <VideoExercicio nome={nome} />
                         {info.alternativas.length > 0 && (
                           <div>
                             <p className="mb-1.5 flex items-center gap-1.5 font-medium text-zinc-700"><Repeat2 size={16} /> Aparelho ocupado? Troque por:</p>

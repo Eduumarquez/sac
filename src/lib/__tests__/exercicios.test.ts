@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { criarBancoDemo } from "../seed";
 import { EXERCICIOS, TREINOS_FORA } from "../exercicios";
+import { csvExerciciosSemVideo, exerciciosSemVideo } from "../exercicio-videos";
 
 describe("biblioteca de exercícios", () => {
   it("cobre todos os exercícios dos treinos de exemplo e dos treinos fora da academia", () => {
@@ -17,5 +18,14 @@ describe("biblioteca de exercícios", () => {
         expect(alt).not.toBe(nome);
       }
     }
+  });
+  it("lista e exporta somente exercícios sem vídeo", () => {
+    const videos = [{ exercicio: "Supino reto" }];
+    const pendentes = exerciciosSemVideo(videos);
+
+    expect(pendentes.some((item) => item.nome === "Supino reto")).toBe(false);
+    expect(pendentes).toHaveLength(Object.keys(EXERCICIOS).length - 1);
+    expect(csvExerciciosSemVideo(videos)).toContain('"Exercício","Grupo muscular"');
+    expect(csvExerciciosSemVideo(videos)).not.toContain('"Supino reto"');
   });
 });

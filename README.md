@@ -61,13 +61,15 @@ Por enquanto o app é exportado como site estático (`output: "export"`). Quando
 2. No painel do Supabase, abra **SQL Editor** e execute, em ordem, os arquivos de `supabase/migrations/`.
 3. Copie a URL do projeto e a chave `anon` (em **Project Settings > API**) para o `.env.local`.
 
-Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobrancas`, `treinos`, `exercicios_treino`, `registros_carga`, `contatos_retencao` e as tabelas `coberturas_personal*`. Cada tabela tem `academia_id` e políticas RLS para limitar o acesso à academia e aos dados próprios do aluno.
+Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobrancas`, `treinos`, `exercicios_treino`, `registros_carga`, `contatos_retencao` e as tabelas `coberturas_personal*`. Os dados operacionais são limitados por academia e aluno via RLS; a biblioteca global de vídeos é pública para reprodução e só pode ser alterada pelo administrador da plataforma.
 
 ### Administração da plataforma
 
 O painel `/admin` exige `app_metadata.role = "platform_admin"` no Supabase Auth. Atribua essa permissão somente por uma operação administrativa confiável; não use `user_metadata`, uma allowlist de e-mails no frontend ou a chave `service_role` no navegador. A migração `0007_admin_access_controls.sql` adiciona o bloqueio manual de academias e alunos e as políticas RLS correspondentes.
 
-As migrações `0005` a `0007` seguem a cobertura `0004` já presente na `main`. Ainda precisam ser aplicadas e validadas no projeto Supabase de teste antes de o painel administrativo funcionar. Convites e criação de contas pela interface não estão implementados.
+As migrações `0005` a `0008` seguem a cobertura `0004` já presente na `main`. Ainda precisam ser aplicadas e validadas no projeto Supabase de teste antes de os painéis administrativos funcionarem. Convites e criação de contas pela interface não estão implementados.
+
+O painel `/admin/videos` permite cadastrar vídeos de execução para os exercícios da biblioteca. A migração `0008_videos_exercicios.sql` cria a tabela e o bucket público de mídia; somente `platform_admin` pode enviar ou remover arquivos. Os vídeos aceitos são MP4/WebM, de 5 a 15 segundos e até 10 MB. O app não abre mais buscas externas no YouTube; o painel lista os exercícios pendentes e exporta essa lista em CSV. O navegador mantém até 12 vídeos em cache local para treinos com sinal fraco.
 
 **Atenção:** fora do login e do painel administrativo, as telas ainda usam dados locais de demonstração. Não use dados reais de alunos até concluir e validar a integração de persistência no Supabase.
 

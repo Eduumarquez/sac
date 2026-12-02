@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, CircleDollarSign, GraduationCap, ShieldCheck, UserRoundCheck, UserRoundX } from "lucide-react";
+import Link from "next/link";
+import { Building2, CircleDollarSign, GraduationCap, ShieldCheck, UserRoundCheck, UserRoundX, Video } from "lucide-react";
 import { Botao, CabecalhoPagina, Carregando, Cartao, Confirmacao, Etiqueta, Indicador } from "@/components/ui";
 import { formatarDinheiro } from "@/lib/datas";
 import { criarClienteNavegador } from "@/lib/supabase/client";
@@ -104,6 +105,9 @@ export default function AdminPlataforma() {
         titulo="Administração da plataforma"
         subtitulo="Acessos e indicadores registrados no SAC"
       />
+      <Link href="/admin/videos/" className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-marca-200 bg-marca-50 px-4 text-sm font-semibold text-marca-800 hover:bg-marca-100">
+        <Video size={17} /> Gerenciar vídeos dos exercícios
+      </Link>
       {erro && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{erro}</p>}
 
       <section aria-label="Indicadores da plataforma" className="grid grid-cols-2 gap-3 lg:grid-cols-4">

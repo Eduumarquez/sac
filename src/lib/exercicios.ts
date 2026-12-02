@@ -56,9 +56,6 @@ export const EXERCICIOS: Record<string, InfoExercicio> = {
 
 export const infoExercicio = (nome: string): InfoExercicio | undefined => EXERCICIOS[nome];
 
-/** Busca de vídeos de execução (abre o YouTube). */
-export const linkVideo = (nome: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${nome} execução correta`)}`;
-
 /** Treinos prontos para quando o aluno não vai à academia. */
 export const TREINOS_FORA: { id: "casa" | "viagem"; titulo: string; descricao: string; divisao: DivisaoTreino }[] = [
   {
