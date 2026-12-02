@@ -28,6 +28,8 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_SUPABASE_URL: https://gdaddnydowdvpwgzlezv.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_X7CaK57tAT4YL5wOrXRvJA_4EhORI86
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
