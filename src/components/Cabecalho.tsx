@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Apple, Building2, ClipboardSignature, Dumbbell, LogIn, LogOut, Menu, RotateCcw, ScanLine, Smartphone, Stethoscope, X } from "lucide-react";
 import { reiniciarDemo } from "@/lib/db";
 import { ACESSO, NOME_PAPEL, sair, useSessao } from "@/lib/sessao";
+import { sairDoSupabase } from "@/lib/supabase/auth";
 import { Confirmacao, avisar } from "./ui";
 
 export const AREAS = [
@@ -28,7 +29,14 @@ export function Cabecalho() {
   const ativa = areas.find((a) => caminho.startsWith(a.href.replace(/\/$/, "")));
   const demo = sessao?.papel === "demo";
   useEffect(() => setMenu(false), [caminho]);
-  function fazerSaida() { sair(); setMenu(false); router.push("/entrar/"); avisar("Você saiu"); }
+  async function fazerSaida() {
+    const erro = await sairDoSupabase();
+    if (erro) { avisar(erro); return; }
+    sair();
+    setMenu(false);
+    router.push("/entrar/");
+    avisar("Você saiu");
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur">

@@ -8,7 +8,7 @@ import type { BancoDados } from "./tipos";
 import { definirPerfil } from "./db";
 
 export type PapelSessao = "demo" | "dono" | "recepcao" | "personal" | "nutricionista" | "fisioterapeuta" | "aluno";
-export type Sessao = { papel: PapelSessao; id?: string; nome: string };
+export type Sessao = { papel: PapelSessao; id?: string; nome: string; academiaId?: string; academiaNome?: string };
 
 /** Áreas que cada papel pode abrir. A primeira é para onde a pessoa vai ao entrar. */
 export const ACESSO: Record<PapelSessao, string[]> = {

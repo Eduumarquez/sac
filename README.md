@@ -18,7 +18,9 @@
 
 Hoje todos os dados ficam no `localStorage` do navegador (`src/lib/db.ts`), começando com uma academia de exemplo (`src/lib/seed.ts`). O seletor "Entrar como" em cada área simula o login. O botão "Reiniciar demonstração" volta aos dados iniciais.
 
-Para ir para produção, troque a implementação de `src/lib/db.ts` por chamadas ao Supabase, usando as migrações em `supabase/migrations/`. As telas não precisam mudar.
+Quando as variáveis válidas do Supabase estão configuradas, `/entrar` usa e-mail e senha do Supabase Auth e carrega os perfis associados em `equipe.papeis` e `alunos.usuario_id`. Se a pessoa tiver mais de um perfil, escolhe qual área abrir. Sem essas variáveis, o login de demonstração continua disponível.
+
+**Atenção:** o login real ainda não torna os dados das telas compartilhados. As operações do app continuam no `localStorage`; não use dados reais de alunos até concluir a camada de dados compartilhada e revisar as políticas de acesso por função.
 
 ## Stack
 
@@ -59,11 +61,13 @@ Por enquanto o app é exportado como site estático (`output: "export"`). Quando
 
 ## Banco de dados
 
-1. Crie um projeto em [supabase.com](https://supabase.com).
+1. Crie um projeto de **teste**, separado de qualquer projeto de produção, em [supabase.com](https://supabase.com).
 2. No painel do Supabase, abra **SQL Editor** e execute, em ordem, os arquivos de `supabase/migrations/`.
 3. Copie a URL do projeto e a chave `anon` (em **Project Settings > API**) para o `.env.local`.
 
-Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobrancas`, `treinos`, `exercicios_treino`, `registros_carga` e `contatos_retencao`. Cada tabela tem `academia_id` e uma política RLS para que cada equipe só veja os dados da própria academia.
+No login integrado, o usuário Auth precisa estar associado previamente a uma linha de `equipe` e/ou `alunos`. Para o piloto, crie a conta em **Authentication > Users** e associe o UUID do usuário ao perfil correspondente no SQL Editor. Nunca exponha a chave `service_role` no navegador. A migração `0004_autenticacao_perfis.sql` permite múltiplas funções para o mesmo membro da equipe. A criação e o convite de contas pela interface administrativa ainda não estão implementados.
+
+Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobrancas`, `treinos`, `exercicios_treino`, `registros_carga` e `contatos_retencao`. As políticas atuais isolam dados por academia, mas ainda não aplicam uma matriz completa de permissões por função. Antes de armazenar dados reais, implemente e valide essa matriz e substitua as operações de demonstração de `src/lib/db.ts` por chamadas ao Supabase.
 
 ## Estrutura
 
