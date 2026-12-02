@@ -12,13 +12,29 @@ pedro/assunto ──PR──▶ teste ──(Eduardo revisa)──PR──▶ ma
 
 - **`main`**: produção. Só o Eduardo faz merge nela. Cada push publica o site.
 - **`teste`**: integração. Recebe os PRs de quem está colaborando. Cada push e
-  cada PR roda testes, lint e build (`.github/workflows/ci-teste.yml`), mas
-  **não publica nada**.
+  cada PR roda testes, lint e build (`.github/workflows/ci-teste.yml`). A branch
+  também deve alimentar o Blue na Vercel, sem alterar o Green.
 - **branches de trabalho** (`pedro/...`): criadas a partir da `teste`, uma por
   assunto.
 
 Quando o que estiver na `teste` estiver bom, o Eduardo abre um PR de `teste`
 para `main`.
+
+## Blue na Vercel
+
+O Blue deve ser o ambiente público e estável para validar alterações antes da
+promoção para `main`. Os previews de PR são úteis para revisão, mas seus links
+são temporários e não substituem o endereço fixo do Blue.
+
+**Estado atual:** a integração da Vercel está conectada e os previews estão
+públicos, mas o alias fixo para a branch `teste` ainda está pendente. Confirme
+que o deploy está vinculado à branch `teste` e que o domínio/alias está
+configurado em Vercel antes de compartilhar o endereço como Blue. O Green segue
+no GitHub Pages, a partir de `main`.
+
+Como a proteção de acesso da Vercel está desativada, qualquer pessoa com o link
+pode abrir os deploys desse projeto. Utilize somente dados de demonstração e
+nunca credenciais, informações pessoais de alunos ou o banco de produção.
 
 ## Passo a passo para o Pedro
 
