@@ -140,7 +140,7 @@ export function SecaoAtual() {
       {atual && (
         <span key={atual.n} className="animar-entrada flex items-baseline gap-2">
           <span className="titulo-suave text-lg text-fio">{atual.n}</span>
-          <span className="text-tinta-3">{atual.nome}</span>
+          <span className="text-linho/60">{atual.nome}</span>
         </span>
       )}
     </span>

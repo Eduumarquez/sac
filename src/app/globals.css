@@ -133,3 +133,14 @@ html.travado { overflow: hidden; }
 html[data-abertura="rodando"] .abertura, html[data-abertura="abrindo"] .abertura { display: block; }
 @keyframes pulsar { 50% { opacity: .35; scale: .7; } }
 .pulsar { animation: pulsar 1.2s ease-in-out infinite; }
+
+/* ---------- site do labirinto ---------- */
+.etiqueta { will-change: transform; transition: opacity .3s; }
+.etiqueta[data-lado="esquerda"] { text-align: right; }
+.etiqueta[data-lado="esquerda"] span:first-child { justify-content: flex-end; }
+.etiqueta[data-lado="centro"] { text-align: center; }
+.etiqueta[data-lado="centro"] span:first-child { justify-content: center; font-size: 11px; }
+.etiqueta[data-lado="centro"] .etiqueta-frase, .etiqueta[data-lado="centro"] .etiqueta-nome { display: none; }
+@keyframes pulsar-halo { 50% { opacity: .05; } }
+.pulsar-halo { animation: pulsar-halo 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pulsar-halo { animation: none; } }
