@@ -67,7 +67,7 @@ Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobr
 
 O painel `/admin` exige `app_metadata.role = "platform_admin"` no Supabase Auth. Atribua essa permissão somente por uma operação administrativa confiável; não use `user_metadata`, uma allowlist de e-mails no frontend ou a chave `service_role` no navegador. A migração `0007_admin_access_controls.sql` adiciona o bloqueio manual de academias e alunos e as políticas RLS correspondentes.
 
-As migrações `0001` a `0011` estão aplicadas no projeto Supabase de produção (`sac`).
+As migrações `0001` a `0012` estão aplicadas no projeto Supabase de produção (`sac`).
 
 O painel `/admin` mostra as academias como clientes do SAC: assinantes, faturamento mensal (MRR), churn, LTV, CAC (a partir dos gastos de aquisição lançados no próprio painel) e contas criadas por mês. A mensalidade de cada academia é preenchida ali.
 
