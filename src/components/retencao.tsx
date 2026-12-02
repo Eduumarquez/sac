@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { ArrowDownCircle, Clock, HeartHandshake, PauseCircle, PiggyBank, Stethoscope, X } from "lucide-react";
 import { alterar } from "@/lib/db";
+import { recarregarBancoReal } from "@/lib/banco-real";
+import { criarClienteNavegador, supabaseConfigurado } from "@/lib/supabase/client";
 import { useMeuIdNaEquipe } from "@/lib/sessao";
 import type { BancoDados, MotivoCancelamento, ResultadoCancelamento } from "@/lib/tipos";
 import { MOTIVOS_CANCELAMENTO, dinheiroSalvo, valorMensal } from "@/lib/regras";
@@ -33,7 +35,21 @@ export function FluxoCancelamento({ db, alunoId, origem, aberto, aoFechar }: { d
   if (motivo === "saude") ofertas.push({ id: "treino_curto", icone: <Stethoscope size={20} />, titulo: "Treino adaptado", texto: "O personal adapta o treino à lesão ou condição, com liberação médica." });
   if (motivo) ofertas.push({ id: "pausou", dias: motivo === "mudanca" || motivo === "saude" ? 60 : 30, icone: <PauseCircle size={20} />, titulo: `Pausar o plano por ${motivo === "mudanca" || motivo === "saude" ? 60 : 30} dias`, texto: "Sem cobrança durante a pausa. Depois o plano volta sozinho." });
 
+  /** Pelo app, com o banco ligado: a função do banco confere e aplica a escolha do aluno. */
+  async function concluirPeloApp(resultado: ResultadoCancelamento, oferta?: Oferta) {
+    const { error } = await criarClienteNavegador().rpc("aluno_resolver_cancelamento", {
+      p_aluno_id: alunoId, p_motivo: motivo ?? "outro", p_resultado: resultado,
+      p_detalhe: oferta?.titulo ?? null, p_dias: oferta?.dias ?? null, p_plano_id: oferta?.planoId ?? null,
+    });
+    if (error) { avisar(error.message || "Não foi possível registrar. Tente de novo."); return; }
+    recarregarBancoReal();
+    avisar(resultado === "cancelou" ? "Cancelamento registrado" : "Combinado! A equipe já foi avisada.");
+    setMotivo(null);
+    aoFechar();
+  }
+
   function concluir(resultado: ResultadoCancelamento, oferta?: Oferta) {
+    if (doAluno && supabaseConfigurado()) { void concluirPeloApp(resultado, oferta); return; }
     const motivoTexto = MOTIVOS_CANCELAMENTO.find((m) => m.id === motivo)?.rotulo ?? "";
     alterar((d) => {
       const valor = valorMensal(d, aluno);
