@@ -61,7 +61,7 @@ function useSaida() {
   };
 }
 
-/** Menu lateral (direita) com as áreas, quem está logado e o botão de sair. */
+/** Menu lateral (esquerda) com as áreas, quem está logado e o botão de sair. */
 function MenuLateral({ sessao, areas, caminho, aoReiniciar, aoNavegar }: {
   sessao: Sessao; areas: Area[]; caminho: string; aoReiniciar: () => void; aoNavegar?: () => void;
 }) {
@@ -122,7 +122,7 @@ function MenuLateral({ sessao, areas, caminho, aoReiniciar, aoNavegar }: {
 
 /**
  * Estrutura de todas as páginas. Com alguém logado em uma área interna:
- * conteúdo ocupando a tela e menu fixo à direita (no celular, gaveta pela direita).
+ * conteúdo ocupando a tela e menu fixo à esquerda (no celular, gaveta pela esquerda).
  * Em páginas públicas: barra simples no topo.
  */
 export function Moldura({ children }: { children: React.ReactNode }) {
@@ -181,9 +181,23 @@ export function Moldura({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
+      {/* menu fixo à esquerda no computador */}
+      <aside aria-label="Menu" className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-zinc-200/70 bg-zinc-50/80 backdrop-blur-xl lg:block">
+        <MenuLateral sessao={sessao} areas={areas} caminho={caminho} aoReiniciar={() => setConfirmar(true)} />
+      </aside>
+
       <div className="min-w-0 flex-1">
         {/* barra do celular e tablet */}
         <header className="sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b border-white/70 bg-white/85 px-4 backdrop-blur-xl sm:px-6 lg:hidden">
+          <button
+            onClick={() => setGaveta(true)}
+            aria-label="Abrir menu"
+            aria-expanded={gaveta}
+            aria-controls="menu-gaveta"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+          >
+            <Menu size={22} />
+          </button>
           <Logo />
           {ativa && (
             <span className="ml-auto flex min-w-0 items-center gap-2 rounded-full bg-marca-50 px-3 py-1.5 text-sm font-semibold text-marca-800">
@@ -191,29 +205,15 @@ export function Moldura({ children }: { children: React.ReactNode }) {
               <span className="truncate">{ativa.rotulo}</span>
             </span>
           )}
-          <button
-            onClick={() => setGaveta(true)}
-            aria-label="Abrir menu"
-            aria-expanded={gaveta}
-            aria-controls="menu-gaveta"
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 ${ativa ? "" : "ml-auto"}`}
-          >
-            <Menu size={22} />
-          </button>
         </header>
         <div id="conteudo">{children}</div>
       </div>
 
-      {/* menu fixo à direita no computador */}
-      <aside aria-label="Menu" className="sticky top-0 hidden h-screen w-72 shrink-0 border-l border-zinc-200/70 bg-zinc-50/80 backdrop-blur-xl lg:block">
-        <MenuLateral sessao={sessao} areas={areas} caminho={caminho} aoReiniciar={() => setConfirmar(true)} />
-      </aside>
-
-      {/* gaveta pela direita no celular */}
+      {/* gaveta pela esquerda no celular */}
       {gaveta && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button aria-label="Fechar menu" className="absolute inset-0 bg-zinc-900/30 backdrop-blur-[2px]" onClick={() => setGaveta(false)} />
-          <aside id="menu-gaveta" aria-label="Menu" className="animar-gaveta absolute inset-y-0 right-0 w-[min(20rem,88vw)] bg-zinc-50 shadow-2xl">
+          <aside id="menu-gaveta" aria-label="Menu" className="animar-gaveta absolute inset-y-0 left-0 w-[min(20rem,88vw)] bg-zinc-50 shadow-2xl">
             <MenuLateral sessao={sessao} areas={areas} caminho={caminho} aoReiniciar={() => setConfirmar(true)} aoNavegar={() => setGaveta(false)} />
           </aside>
         </div>
