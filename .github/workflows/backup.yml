@@ -40,8 +40,9 @@ jobs:
         id: config
         run: |
           if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
-            echo "::warning::Backup ainda não configurado: faltam os segredos SUPABASE_DB_URL e BACKUP_PASSPHRASE."
-            echo "pronto=false" >> "$GITHUB_OUTPUT"
+            # Falha de propósito: um backup que não roda não pode aparecer como sucesso.
+            echo "::error::Backup não configurado: faltam os segredos de repositório SUPABASE_DB_URL e/ou BACKUP_PASSPHRASE (Settings > Secrets and variables > Actions > Repository secrets)."
+            exit 1
           else
             echo "pronto=true" >> "$GITHUB_OUTPUT"
           fi
