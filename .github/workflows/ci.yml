@@ -1,12 +1,10 @@
-name: Verificação da branch teste
+name: Verificação
 
-# Roda os testes, o lint e o build em todo push e PR para a branch "teste".
-# Não publica nada: o site no ar só é atualizado a partir da main.
+# Roda os testes, o lint e o build em todo PR para a main.
+# Não publica nada: quem publica o site é o deploy-pages.yml.
 on:
-  push:
-    branches: [teste]
   pull_request:
-    branches: [teste]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

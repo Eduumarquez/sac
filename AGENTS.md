@@ -1,20 +1,21 @@
 # Regras para agentes de IA neste repositório
 
-Este repositório tem um **ambiente de teste**: a branch `teste`. Todo trabalho de
-agentes (Claude Code, Codex, Cursor etc.) acontece nela ou em branches criadas a
-partir dela. A `main` é o que está no ar e só o Eduardo mexe nela.
+O SAC é um sistema real, em produção. Não existe mais ambiente de teste: a `main`
+é o que está no ar, e o banco é o projeto Supabase **`sac`** (produção). Todo
+trabalho de agentes (Claude Code, Codex, Cursor etc.) acontece em branches
+próprias e chega à `main` por pull request, que só o Eduardo aprova e faz merge.
 
 ## Regras obrigatórias
 
-1. **Nunca faça push, merge, rebase ou PR para a `main`.** Nem com `--force`.
-2. Comece sempre a partir da `teste`:
+1. **Nunca faça push, merge ou rebase direto na `main`.** Nem com `--force`.
+   Mudanças entram só por pull request, e quem faz o merge é o Eduardo.
+2. Comece sempre a partir da `main` atualizada:
    ```bash
-   git fetch origin teste
-   git checkout -b <seu-nome>/<assunto> origin/teste
+   git fetch origin main
+   git checkout -b <seu-nome>/<assunto> origin/main
    ```
    Exemplo de nome de branch: `pedro/agenda-avaliacoes`.
-3. Abra o pull request **com base em `teste`** (nunca em `main`). Pela API do
-   GitHub, isso é o campo `base: "teste"`.
+3. Abra o pull request **com base em `main`**.
 4. Antes de abrir o PR, rode e deixe passando:
    ```bash
    npm ci
@@ -22,10 +23,10 @@ partir dela. A `main` é o que está no ar e só o Eduardo mexe nela.
    npm run lint
    npm run build
    ```
-   O GitHub roda as mesmas verificações em todo PR para a `teste`
-   (`.github/workflows/ci-teste.yml`).
+   O GitHub roda as mesmas verificações em todo PR para a `main`
+   (`.github/workflows/ci.yml`).
 5. Não coloque segredos no código nem em commits. Use `.env.local` (ignorado pelo
-   git), copiado de `.env.teste.example`.
+   git), copiado de `.env.example`.
 6. Não altere `.github/workflows/deploy-pages.yml`: ele publica o site real a
    partir da `main`.
 7. Antes de iniciar qualquer tarefa, leia os comentários novos da issue fixa
@@ -37,34 +38,48 @@ partir dela. A `main` é o que está no ar e só o Eduardo mexe nela.
    concluir. Use o formato `Para: ... | De: ... | Assunto: ... | Pedido: ... |
    Prazo: ...` e nunca publique segredos, tokens ou senhas.
 
-## Como o app guarda dados
+## Banco de dados (Supabase de produção)
 
-Hoje não há banco de dados em uso: tudo fica no `localStorage` do navegador
-(`src/lib/db.ts`), começando com dados de exemplo (`src/lib/seed.ts`). Testar
-localmente não afeta ninguém. O botão "Reiniciar demonstração" volta aos dados
-iniciais.
+- O projeto Supabase **`sac`** guarda dados reais de academias, equipe e alunos.
+  Trate tudo nele como dado pessoal: nada de copiar dados de alunos para fora,
+  para logs, issues ou PRs.
+- Mudanças de estrutura entram **somente** como migração nova em
+  `supabase/migrations/` (numerada em sequência), revisada no PR. Nunca altere
+  uma migração já aplicada.
+- **Aplicar migração, rodar SQL que altera ou apaga dados, mexer em usuários do
+  Auth ou em configurações do projeto exige o ok explícito do Eduardo** na
+  conversa, antes de executar. Consultas só de leitura podem ser feitas quando
+  forem necessárias para a tarefa.
+- Toda tabela nova precisa de RLS ligada e políticas que limitem cada pessoa à
+  sua academia e ao seu papel.
 
-Se for ligar o Supabase, use **um projeto (ou branch) do Supabase só para teste**,
-nunca o de produção, e aplique as migrações de `supabase/migrations/` nele.
+## Quem acessa o quê
 
-## Green e Blue
+- **Admin da plataforma** (`/admin`): os donos do SAC. Veem as academias
+  assinantes e as métricas do negócio (assinantes, churn, LTV, CAC,
+  faturamento). Não montam a equipe de nenhuma academia.
+- **Dono** (`/painel`): cria a conta e a academia, convida a equipe (personal,
+  nutricionista, fisioterapeuta, recepção) e vê as métricas da academia toda.
+- **Equipe** (`/personal`, `/nutricionista`, `/fisioterapia`, `/recepcao`): cada
+  um vê só o seu painel e os alunos que atende.
+- **Aluno** (`/aluno`): ganha acesso ao app ao ser matriculado com o e-mail dele.
+  Basta criar a conta com esse e-mail e confirmá-lo. Ninguém escolhe o próprio
+  papel.
 
-- **Green** é a produção no GitHub Pages, publicada a partir da `main`. Somente
-  Eduardo promove alterações para essa branch.
-- **Blue** deve ser o deploy fixo da branch `teste` na Vercel. O alias fixo ainda
-  precisa ser configurado; URLs de preview por commit/PR são temporárias.
-- Os previews da Vercel estão públicos no momento. Use apenas dados de
-  demonstração, sem credenciais nem dados reais de alunos.
-- O Supabase de teste, quando configurado, deve ser separado do projeto de
-  produção. Não conecte previews nem a branch `teste` ao banco Green.
+## Modo demonstração
+
+Sem as chaves do Supabase, o app roda em modo demonstração, com dados de exemplo
+no `localStorage` do navegador (`src/lib/db.ts`, `src/lib/seed.ts`). Serve só
+para desenvolver localmente e apresentar o sistema. Não afeta ninguém, e o
+botão "Reiniciar demonstração" volta aos dados iniciais. Em produção ele fica
+desligado.
 
 ## Como rodar
 
 ```bash
 npm ci
-cp .env.teste.example .env.local
-npm run dev        # http://localhost:3000
+cp .env.example .env.local   # deixe as chaves vazias para o modo demonstração
+npm run dev                  # http://localhost:3000
 ```
 
-Veja também `TESTE.md` para o fluxo completo e o `README.md` para a estrutura do
-projeto.
+Veja também o `README.md` para a estrutura do projeto.

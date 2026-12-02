@@ -67,7 +67,7 @@ Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobr
 
 O painel `/admin` exige `app_metadata.role = "platform_admin"` no Supabase Auth. Atribua essa permissão somente por uma operação administrativa confiável; não use `user_metadata`, uma allowlist de e-mails no frontend ou a chave `service_role` no navegador. A migração `0007_admin_access_controls.sql` adiciona o bloqueio manual de academias e alunos e as políticas RLS correspondentes.
 
-As migrações `0005` a `0008` seguem a cobertura `0004` já presente na `main`. Ainda precisam ser aplicadas e validadas no projeto Supabase de teste antes de os painéis administrativos funcionarem. Convites e criação de contas pela interface não estão implementados.
+As migrações `0005` a `0008` seguem a cobertura `0004` já presente na `main`. Ainda precisam ser aplicadas no projeto Supabase de produção (`sac`), com o ok do Eduardo, antes de os painéis administrativos funcionarem. Convites e criação de contas pela interface não estão implementados.
 
 O painel `/admin/videos` permite cadastrar vídeos de execução para os exercícios da biblioteca. A migração `0008_videos_exercicios.sql` cria a tabela e o bucket público de mídia; somente `platform_admin` pode enviar ou remover arquivos. Os vídeos aceitos são MP4/WebM, de 5 a 15 segundos e até 10 MB. O app não abre mais buscas externas no YouTube; o painel lista os exercícios pendentes e exporta essa lista em CSV. O navegador mantém até 12 vídeos em cache local para treinos com sinal fraco.
 
