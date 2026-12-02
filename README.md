@@ -67,7 +67,7 @@ Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobr
 
 O painel `/admin` exige `app_metadata.role = "platform_admin"` no Supabase Auth. Atribua essa permissão somente por uma operação administrativa confiável; não use `user_metadata`, uma allowlist de e-mails no frontend ou a chave `service_role` no navegador. A migração `0007_admin_access_controls.sql` adiciona o bloqueio manual de academias e alunos e as políticas RLS correspondentes.
 
-As migrações `0001` a `0010` estão aplicadas no projeto Supabase de produção (`sac`).
+As migrações `0001` a `0011` estão aplicadas no projeto Supabase de produção (`sac`).
 
 O painel `/admin` mostra as academias como clientes do SAC: assinantes, faturamento mensal (MRR), churn, LTV, CAC (a partir dos gastos de aquisição lançados no próprio painel) e contas criadas por mês. A mensalidade de cada academia é preenchida ali.
 
@@ -85,6 +85,8 @@ O painel `/admin/videos` permite cadastrar vídeos de execução para os exercí
 Com o Supabase configurado, `useBanco()` e `alterar()` (`src/lib/db.ts`) usam `src/lib/banco-real.ts`: os dados da academia da sessão são lidos do banco (o RLS decide o que cada papel recebe) e cada alteração grava só as linhas que mudaram. Sem o Supabase, tudo continua no `localStorage` (modo demonstração).
 
 Quem vê o quê (migração `0010`): o dono vê tudo da academia; a recepção vê a operação (alunos, matrícula, check-in, cobrança, agenda, loja), sem dados de saúde; personal, nutricionista e fisioterapia veem só os alunos que atendem; o aluno vê o que é dele.
+
+Loja sem checkout (migração `0011`): o aluno faz o pedido pelo app e paga na recepção; quem confirma o pagamento é a recepção ou o dono, e só então o estoque baixa e o pacote de sessões é liberado. Pausa, troca de plano e cancelamento pelo app passam pela função `aluno_resolver_cancelamento()`, que limita a pausa a 60 dias e a troca a um plano mensal mais barato.
 
 ## Estrutura
 

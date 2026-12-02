@@ -202,7 +202,7 @@ export type Produto = {
   ativo: boolean;
 };
 export type ItemVenda = { produtoId: string; qtd: number; precoCentavos: number };
-export type Venda = { id: string; alunoId: string; data: string; itens: ItemVenda[]; totalCentavos: number; status: "pago" | "retirado"; origem: "app" | "recepcao" };
+export type Venda = { id: string; alunoId: string; data: string; itens: ItemVenda[]; totalCentavos: number; status: "pendente" | "pago" | "retirado"; origem: "app" | "recepcao" };
 /** Saldo de sessões comprado em pacote ou serviço avulso. */
 export type Credito = { id: string; alunoId: string; produtoId: string; profissionalId?: string; sessoesTotal: number; usos: string[]; compradoEm: string };
 

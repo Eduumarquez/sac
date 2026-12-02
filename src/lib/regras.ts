@@ -214,16 +214,38 @@ export const MOTIVOS_CANCELAMENTO: { id: MotivoCancelamento; rotulo: string }[] 
 // ---------- loja, pacotes e serviços ----------
 
 /** Registra uma compra: baixa estoque, cria a venda e os créditos de sessões. Lança erro sem estoque. */
-export function comprar(db: BancoDados, alunoId: string, itens: { produtoId: string; qtd: number }[], origem: Venda["origem"], agora = new Date()): BancoDados {
-  const aluno = db.alunos.find((a) => a.id === alunoId);
-  if (!aluno) throw new Error("Aluno não encontrado");
-  const linhas: ItemVenda[] = itens.filter((i) => i.qtd > 0).map((i) => {
+/** Itens válidos do carrinho, com o preço atual de cada produto. */
+function itensDoCarrinho(db: BancoDados, itens: { produtoId: string; qtd: number }[]): ItemVenda[] {
+  const linhas = itens.filter((i) => i.qtd > 0).map((i) => {
     const p = db.produtos.find((x) => x.id === i.produtoId);
     if (!p || !p.ativo) throw new Error("Produto indisponível");
     if (p.estoque != null && p.estoque < i.qtd) throw new Error(`Sem estoque de ${p.nome}`);
     return { produtoId: p.id, qtd: i.qtd, precoCentavos: p.precoCentavos };
   });
   if (!linhas.length) throw new Error("Carrinho vazio");
+  return linhas;
+}
+
+/** Pedido feito (pelo app ou na recepção) que ainda vai ser pago na academia. */
+export function pedir(db: BancoDados, alunoId: string, itens: { produtoId: string; qtd: number }[], origem: Venda["origem"], agora = new Date()): BancoDados {
+  if (!db.alunos.some((a) => a.id === alunoId)) throw new Error("Aluno não encontrado");
+  const linhas = itensDoCarrinho(db, itens);
+  return {
+    ...db,
+    vendas: [...db.vendas, {
+      id: novoId(), alunoId, data: agora.toISOString(), itens: linhas,
+      totalCentavos: linhas.reduce((s, l) => s + l.qtd * l.precoCentavos, 0), status: "pendente", origem,
+    }],
+  };
+}
+
+/** Recepção recebeu o pagamento: confere preços e estoque, baixa o estoque e libera os pacotes. */
+export function confirmarPagamento(db: BancoDados, vendaId: string, agora = new Date()): BancoDados {
+  const venda = db.vendas.find((v) => v.id === vendaId);
+  if (!venda || venda.status !== "pendente") throw new Error("Pedido não encontrado");
+  const aluno = db.alunos.find((a) => a.id === venda.alunoId);
+  if (!aluno) throw new Error("Aluno não encontrado");
+  const linhas = itensDoCarrinho(db, venda.itens);
   const data = agora.toISOString();
   const fisio = db.profissionais.find((p) => p.papel === "fisioterapeuta");
   const creditos: Credito[] = [];
@@ -231,24 +253,32 @@ export function comprar(db: BancoDados, alunoId: string, itens: { produtoId: str
     const p = db.produtos.find((x) => x.id === l.produtoId)!;
     if (!p.sessoes) continue;
     const profissionalId = p.papel === "personal" ? aluno.personalId : p.papel === "nutricionista" ? aluno.nutricionistaId : fisio?.id;
-    for (let k = 0; k < l.qtd; k++) creditos.push({ id: novoId(), alunoId, produtoId: p.id, profissionalId, sessoesTotal: p.sessoes, usos: [], compradoEm: data });
+    for (let k = 0; k < l.qtd; k++) creditos.push({ id: novoId(), alunoId: aluno.id, produtoId: p.id, profissionalId, sessoesTotal: p.sessoes, usos: [], compradoEm: data });
   }
   return {
     ...db,
     produtos: db.produtos.map((p) => {
-      const l = linhas.find((x) => x.produtoId === p.id);
-      return l && p.estoque != null ? { ...p, estoque: p.estoque - l.qtd } : p;
+      const qtd = linhas.filter((x) => x.produtoId === p.id).reduce((s, x) => s + x.qtd, 0);
+      return qtd && p.estoque != null ? { ...p, estoque: p.estoque - qtd } : p;
     }),
-    vendas: [...db.vendas, { id: novoId(), alunoId, data, itens: linhas, totalCentavos: linhas.reduce((s, l) => s + l.qtd * l.precoCentavos, 0), status: "pago", origem }],
+    vendas: db.vendas.map((v) => (v.id === vendaId ? {
+      ...v, data, itens: linhas, totalCentavos: linhas.reduce((s, l) => s + l.qtd * l.precoCentavos, 0), status: "pago" as const,
+    } : v)),
     creditos: [...db.creditos, ...creditos],
   };
+}
+
+/** Pedido e pagamento na mesma hora (venda no balcão). */
+export function comprar(db: BancoDados, alunoId: string, itens: { produtoId: string; qtd: number }[], origem: Venda["origem"], agora = new Date()): BancoDados {
+  const comPedido = pedir(db, alunoId, itens, origem, agora);
+  return confirmarPagamento(comPedido, comPedido.vendas[comPedido.vendas.length - 1].id, agora);
 }
 
 export const saldoSessoes = (c: Credito) => c.sessoesTotal - c.usos.length;
 
 /** Receita da loja num período, por categoria, e quanto vai para cada profissional. */
 export function resumoLoja(db: BancoDados, desde: Date) {
-  const vendas = db.vendas.filter((v) => new Date(v.data) >= desde);
+  const vendas = db.vendas.filter((v) => v.status !== "pendente" && new Date(v.data) >= desde);
   const porCategoria: Record<CategoriaProduto, number> = { suplemento: 0, acessorio: 0, pacote: 0, servico: 0 };
   let comissao = 0;
   for (const v of vendas) for (const l of v.itens) {
