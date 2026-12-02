@@ -10,7 +10,7 @@ import { iniciais } from "@/lib/mascaras";
 
 export function Cartao({ titulo, acao, children, className = "", icone }: { titulo?: ReactNode; acao?: ReactNode; children: ReactNode; className?: string; icone?: ReactNode }) {
   return (
-    <section className={`rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm sm:p-5 ${className}`}>
+    <section className={`rounded-3xl border border-white/90 bg-white/90 p-4 shadow-[0_8px_30px_-24px_rgba(15,23,42,0.35)] ring-1 ring-zinc-900/5 backdrop-blur-sm sm:p-5 ${className}`}>
       {(titulo || acao) && (
         <div className="mb-3 flex items-center justify-between gap-2">
           {titulo && (
@@ -37,7 +37,7 @@ export function CabecalhoPagina({ titulo, subtitulo, acao, voltar }: { titulo: R
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">{titulo}</h1>
+          <h1 className="border-l-[3px] border-marca-600 pl-3 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">{titulo}</h1>
           {subtitulo && <p className="mt-1 text-zinc-500">{subtitulo}</p>}
         </div>
         {acao}
@@ -133,14 +133,19 @@ export function EtiquetaRisco({ nivel, pontuacao }: { nivel: NivelRisco; pontuac
 }
 
 export function Indicador({ rotulo, valor, detalhe, icone, destaque }: { rotulo: string; valor: ReactNode; detalhe?: ReactNode; icone?: ReactNode; destaque?: "vermelho" | "verde" }) {
+  const cor = destaque === "vermelho"
+    ? "bg-red-50 text-red-600"
+    : destaque === "verde"
+      ? "bg-emerald-50 text-emerald-700"
+      : "bg-marca-50 text-marca-700";
   return (
-    <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm">
+    <div className="min-h-32 rounded-3xl border border-white/90 bg-white/90 p-4 shadow-[0_8px_30px_-24px_rgba(15,23,42,0.35)] ring-1 ring-zinc-900/5 backdrop-blur-sm sm:p-5">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">{rotulo}</p>
-        {icone && <span className={destaque === "vermelho" ? "text-red-500" : "text-marca-600"}>{icone}</span>}
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500 sm:text-xs">{rotulo}</p>
+        {icone && <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${cor}`}>{icone}</span>}
       </div>
-      <p className={`mt-2 text-2xl font-bold ${destaque === "vermelho" ? "text-red-600" : "text-zinc-900"}`}>{valor}</p>
-      {detalhe && <p className="mt-1 text-xs text-zinc-500">{detalhe}</p>}
+      <p className={`mt-3 text-[1.7rem] font-bold leading-none tracking-tight ${destaque === "vermelho" ? "text-red-700" : "text-zinc-900"}`}>{valor}</p>
+      {detalhe && <p className="mt-2 text-xs leading-relaxed text-zinc-500">{detalhe}</p>}
     </div>
   );
 }

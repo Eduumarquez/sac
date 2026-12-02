@@ -7,12 +7,13 @@ import { useSyncExternalStore } from "react";
 import type { BancoDados } from "./tipos";
 import { definirPerfil } from "./db";
 
-export type PapelSessao = "demo" | "dono" | "recepcao" | "personal" | "nutricionista" | "fisioterapeuta" | "aluno";
-export type Sessao = { papel: PapelSessao; id?: string; nome: string };
+export type PapelSessao = "demo" | "admin" | "dono" | "recepcao" | "personal" | "nutricionista" | "fisioterapeuta" | "aluno";
+export type Sessao = { papel: PapelSessao; id?: string; nome: string; academiaId?: string; academiaNome?: string };
 
 /** Áreas que cada papel pode abrir. A primeira é para onde a pessoa vai ao entrar. */
 export const ACESSO: Record<PapelSessao, string[]> = {
   demo: ["/painel/", "/matricula/", "/recepcao/", "/personal/", "/nutricionista/", "/fisioterapia/", "/aluno/"],
+  admin: ["/admin/"],
   dono: ["/painel/", "/recepcao/", "/matricula/"],
   recepcao: ["/recepcao/", "/painel/", "/matricula/"],
   personal: ["/personal/"],
@@ -22,7 +23,7 @@ export const ACESSO: Record<PapelSessao, string[]> = {
 };
 
 export const NOME_PAPEL: Record<PapelSessao, string> = {
-  demo: "Demonstração completa", dono: "Dono", recepcao: "Recepção", personal: "Personal",
+  demo: "Demonstração completa", admin: "Admin da plataforma", dono: "Dono", recepcao: "Recepção", personal: "Personal",
   nutricionista: "Nutricionista", fisioterapeuta: "Fisioterapia", aluno: "Aluno",
 };
 

@@ -63,6 +63,14 @@ Por enquanto o app é exportado como site estático (`output: "export"`). Quando
 
 Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobrancas`, `treinos`, `exercicios_treino`, `registros_carga`, `contatos_retencao` e as tabelas `coberturas_personal*`. Cada tabela tem `academia_id` e políticas RLS para limitar o acesso à academia e aos dados próprios do aluno.
 
+### Administração da plataforma
+
+O painel `/admin` exige `app_metadata.role = "platform_admin"` no Supabase Auth. Atribua essa permissão somente por uma operação administrativa confiável; não use `user_metadata`, uma allowlist de e-mails no frontend ou a chave `service_role` no navegador. A migração `0007_admin_access_controls.sql` adiciona o bloqueio manual de academias e alunos e as políticas RLS correspondentes.
+
+As migrações `0005` a `0007` seguem a cobertura `0004` já presente na `main`. Ainda precisam ser aplicadas e validadas no projeto Supabase de teste antes de o painel administrativo funcionar. Convites e criação de contas pela interface não estão implementados.
+
+**Atenção:** fora do login e do painel administrativo, as telas ainda usam dados locais de demonstração. Não use dados reais de alunos até concluir e validar a integração de persistência no Supabase.
+
 ## Estrutura
 
 ```

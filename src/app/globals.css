@@ -20,12 +20,16 @@ html {
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgb(59 130 246 / 7%), transparent 34rem),
+    radial-gradient(ellipse at 92% 18%, rgb(14 165 233 / 5%), transparent 30rem);
+  background-attachment: fixed;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-marca-500);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline: 3px solid var(--color-marca-700);
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
 @keyframes entrar {
@@ -36,6 +40,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animar-entrada { animation: none; }
+  html { scroll-behavior: auto; }
 }
 
 /* espaço para a barra inferior do app do aluno no celular */

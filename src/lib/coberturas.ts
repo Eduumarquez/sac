@@ -8,7 +8,8 @@ export function validarCobertura(db: BancoDados, nova: NovaCobertura, hoje = new
   const substituto = db.profissionais.find((p) => p.id === nova.substitutoId && p.papel === "personal");
   if (!personal) return "Selecione um personal válido.";
   if (!substituto || substituto.id === personal.id) return "Escolha outro personal para fazer a cobertura.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(nova.dia) || Number.isNaN(new Date(`${nova.dia}T00:00:00`).getTime()) || nova.dia < dataISO(hoje)) {
+  const dia = new Date(`${nova.dia}T00:00:00`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(nova.dia) || Number.isNaN(dia.getTime()) || dataISO(dia) !== nova.dia || nova.dia < dataISO(hoje)) {
     return "Escolha hoje ou uma data futura.";
   }
   const horarioValido = (valor: string) => {
