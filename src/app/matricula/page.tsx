@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Apple, Barcode, Check, CreditCard, Dumbbell, PartyPopper, QrCode, ShieldCheck, TriangleAlert } from "lucide-react";
 import { alterar, definirPerfil, useBanco } from "@/lib/db";
 import { entrar, useSessao } from "@/lib/sessao";
+import { supabaseConfigurado } from "@/lib/supabase/client";
 import { PERGUNTAS_PARQ, gerarCobrancas, precisaAtestado, profissionalMenosOcupado } from "@/lib/regras";
 import { formatarDinheiro, isoAgora, novoId } from "@/lib/datas";
 import { cpfValido, emailValido, mascaraCPF, mascaraTelefone, telefoneValido } from "@/lib/mascaras";
@@ -47,9 +49,29 @@ export default function Matricula() {
   const [f, setF] = useState<Form>(VAZIO);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }));
 
+  const equipeLogada = !!sessaoAtual && sessaoAtual.papel !== "aluno";
+  if (supabaseConfigurado() && sessaoAtual !== undefined && !equipeLogada) {
+    return (
+      <main className="mx-auto max-w-md px-4 py-12 text-center">
+        <h1 className="text-xl font-bold">Matrícula na recepção</h1>
+        <p className="mt-2 text-zinc-600">A matrícula é feita pela recepção ou pelo dono da academia. Depois, é só criar sua conta no app com o mesmo e-mail.</p>
+      </main>
+    );
+  }
   if (!db) return <Carregando />;
-  const plano = db.planos.find((p) => p.id === f.planoId)!;
-  const recomendado = OBJETIVOS.find((o) => o.id === f.objetivo)!.plano;
+  const planosVenda = db.planos.filter((p) => !p.agregador);
+  const plano = db.planos.find((p) => p.id === f.planoId) ?? planosVenda[0];
+  if (!plano) {
+    return (
+      <main className="mx-auto max-w-md px-4 py-12 text-center">
+        <h1 className="text-xl font-bold">Nenhum plano cadastrado</h1>
+        <p className="mt-2 text-zinc-600">Cadastre os planos da academia antes de fazer matrículas.</p>
+        {sessaoAtual?.papel === "dono" && <Link href="/painel/planos/" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-marca-700 px-5 font-semibold text-white hover:bg-marca-800">Cadastrar planos</Link>}
+      </main>
+    );
+  }
+  const sugerido = OBJETIVOS.find((o) => o.id === f.objetivo)!.plano;
+  const recomendado = db.planos.some((p) => p.id === sugerido) ? sugerido : plano.id;
 
   const erros = {
     nome: f.nome.trim().split(/\s+/).length < 2 && "Informe nome e sobrenome",
@@ -173,7 +195,7 @@ export default function Matricula() {
               <Cartao titulo="Qual é o seu objetivo?">
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                   {OBJETIVOS.map((o) => (
-                    <button key={o.id} onClick={() => { set("objetivo", o.id); set("planoId", o.plano); }} aria-pressed={f.objetivo === o.id}
+                    <button key={o.id} onClick={() => { set("objetivo", o.id); set("planoId", db.planos.some((p) => p.id === o.plano) ? o.plano : plano.id); }} aria-pressed={f.objetivo === o.id}
                       className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-sm transition ${f.objetivo === o.id ? "border-marca-600 bg-marca-50 font-medium text-marca-800 ring-2 ring-marca-100" : "border-zinc-200 hover:border-zinc-300"}`}>
                       <span className="text-2xl" aria-hidden>{o.emoji}</span>{o.rotulo}
                     </button>

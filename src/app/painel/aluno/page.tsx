@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { alterar, useBanco } from "@/lib/db";
+import { useMeuIdNaEquipe } from "@/lib/sessao";
 import { statusCobranca } from "@/lib/regras";
 import { formatarData, formatarDinheiro } from "@/lib/datas";
 import type { StatusAluno } from "@/lib/tipos";
@@ -19,18 +20,19 @@ type Aba = "geral" | "treino" | "corpo" | "nutricao" | "financeiro";
 
 function Ficha() {
   const db = useBanco();
+  const meuId = useMeuIdNaEquipe("p-dono");
   const id = useSearchParams().get("id") ?? "";
   const [aba, setAba] = useState<Aba>("geral");
   const [cancelando, setCancelando] = useState(false);
   if (!db) return <Carregando />;
   const aluno = db.alunos.find((a) => a.id === id);
-  if (!aluno) return <main className="mx-auto max-w-5xl px-4 py-8"><Vazio>Aluno não encontrado.</Vazio></main>;
+  if (!aluno) return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><Vazio>Aluno não encontrado.</Vazio></main>;
   const profs = (papel: string) => db.profissionais.filter((p) => p.papel === papel);
   const atualizar = (campo: "personalId" | "nutricionistaId" | "planoId" | "status", valor: string) =>
     alterar((d) => ({ ...d, alunos: d.alunos.map((a) => (a.id === id ? { ...a, [campo]: valor || undefined } : a)) }));
 
   return (
-    <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">
+    <main className="w-full space-y-5 px-4 py-6 sm:px-6 lg:px-10">
       <Link href="/painel/" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900">← Voltar ao painel</Link>
       <CabecalhoAluno db={db} alunoId={id} />
       <FluxoCancelamento db={db} alunoId={id} origem="recepcao" aberto={cancelando} aoFechar={() => setCancelando(false)} />
@@ -70,8 +72,8 @@ function Ficha() {
           </Cartao>
           <div className="space-y-3">
             <Frequencia db={db} alunoId={id} />
-            <MetaAluno db={db} alunoId={id} autorId={aluno.personalId ?? aluno.nutricionistaId ?? "p-dono"} />
-            <EncaminharFisio db={db} alunoId={id} deId="p-rec" />
+            <MetaAluno db={db} alunoId={id} autorId={meuId} />
+            <EncaminharFisio db={db} alunoId={id} deId={meuId} />
             {aluno.status !== "cancelado" && (
               <Cartao titulo="Aluno quer cancelar?">
                 <p className="mb-3 text-sm text-zinc-500">Registre o motivo e ofereça uma alternativa antes de cancelar. O sistema sugere a melhor opção.</p>
@@ -79,7 +81,7 @@ function Ficha() {
               </Cartao>
             )}
           </div>
-          <div className="sm:col-span-2"><LinhaDoTempo db={db} alunoId={id} autorId="p-dono" /></div>
+          <div className="sm:col-span-2"><LinhaDoTempo db={db} alunoId={id} autorId={meuId} /></div>
         </div>
       )}
 

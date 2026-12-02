@@ -196,12 +196,12 @@ export default function VideosExerciciosAdmin() {
   }
 
   if (sessao?.papel !== "admin") {
-    return <main className="mx-auto max-w-4xl px-4 py-8"><p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">Área restrita à administração da plataforma.</p></main>;
+    return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">Área restrita à administração da plataforma.</p></main>;
   }
   if (carregando) return <Carregando />;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
       <Link href="/admin/" className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-marca-700 hover:underline">
         <ArrowLeft size={16} /> Administração da plataforma
       </Link>

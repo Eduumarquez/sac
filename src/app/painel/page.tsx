@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AlertTriangle, Check, ChevronRight, MessageCircle, Search, TrendingUp, Users, Wallet } from "lucide-react";
 import { alterar, useBanco } from "@/lib/db";
+import { useMeuIdNaEquipe, useSessao } from "@/lib/sessao";
 import { mensagemSugerida } from "@/lib/risco";
 import { riscoDoAluno, statusCobranca } from "@/lib/regras";
 import { dataISO, diasEntre, formatarData, formatarDinheiro, isoAgora, novoId } from "@/lib/datas";
@@ -22,6 +23,8 @@ type Filtro = "todos" | "risco" | "novos";
 
 export default function Painel() {
   const db = useBanco();
+  const sessao = useSessao();
+  const meuId = useMeuIdNaEquipe("p-dono");
   const [aba, setAba] = useState<Aba>("dia");
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
@@ -51,7 +54,7 @@ export default function Painel() {
 
   const registrarContato = (alunoId: string, nome: string) => {
     if (dados.contatados.has(alunoId)) return;
-    alterar((d) => ({ ...d, contatos: [...d.contatos, { id: novoId(), alunoId, data: isoAgora(), responsavelId: "p-dono", resultado: "contatado" }] }));
+    alterar((d) => ({ ...d, contatos: [...d.contatos, { id: novoId(), alunoId, data: isoAgora(), responsavelId: meuId, resultado: "contatado" }] }));
     setConfirmarContatoId(null);
     avisar(`Contato com ${nome.split(" ")[0]} registrado`);
   };
@@ -75,9 +78,9 @@ export default function Painel() {
     (filtro === "todos" || (filtro === "risco" ? risco.nivel !== "baixo" : diasEntre(new Date(aluno.matriculadoEm), dados.hoje) <= 30)));
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
       <CabecalhoPagina
-        titulo={`${saudacao()}, Eduardo`}
+        titulo={`${saudacao()}, ${(sessao?.nome ?? "").split(" ")[0]}`}
         subtitulo={`${db.academia.nome} · ${dados.hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}`}
         acao={<Link href="/painel/equipe/" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-800 hover:bg-zinc-50"><Users size={17} /> Equipe</Link>}
       />

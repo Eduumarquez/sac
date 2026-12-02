@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { ArrowDownCircle, Clock, HeartHandshake, PauseCircle, PiggyBank, Stethoscope, X } from "lucide-react";
 import { alterar } from "@/lib/db";
+import { useMeuIdNaEquipe } from "@/lib/sessao";
 import type { BancoDados, MotivoCancelamento, ResultadoCancelamento } from "@/lib/tipos";
 import { MOTIVOS_CANCELAMENTO, dinheiroSalvo, valorMensal } from "@/lib/regras";
 import { dataISO, formatarData, formatarDinheiro, isoAgora, novoId } from "@/lib/datas";
@@ -16,6 +17,7 @@ type Oferta = { id: ResultadoCancelamento | "reavaliar"; titulo: string; texto: 
  * pausar, trocar para um plano mais barato, treino curto ou reavaliação com o personal.
  */
 export function FluxoCancelamento({ db, alunoId, origem, aberto, aoFechar }: { db: BancoDados; alunoId: string; origem: "recepcao" | "app"; aberto: boolean; aoFechar: () => void }) {
+  const meuId = useMeuIdNaEquipe("p-rec");
   const [motivo, setMotivo] = useState<MotivoCancelamento | null>(null);
   if (!aberto) return null;
   const aluno = db.alunos.find((a) => a.id === alunoId)!;
@@ -45,7 +47,7 @@ export function FluxoCancelamento({ db, alunoId, origem, aberto, aoFechar }: { d
       }
       if (resultado === "trocou_plano" && oferta?.planoId) alunos = alunos.map((a) => (a.id === alunoId ? { ...a, planoId: oferta.planoId! } : a));
       if (resultado === "treino_curto") {
-        notas = [...notas, { id: novoId(), alunoId, autorId: doAluno ? alunoId : "p-rec", data: isoAgora(), texto: `Quase cancelou (${motivoTexto.toLowerCase()}). Combinado: ${oferta?.titulo.toLowerCase()}. Por favor, priorize.` }];
+        notas = [...notas, { id: novoId(), alunoId, autorId: doAluno ? alunoId : meuId, data: isoAgora(), texto: `Quase cancelou (${motivoTexto.toLowerCase()}). Combinado: ${oferta?.titulo.toLowerCase()}. Por favor, priorize.` }];
         if (motivo === "resultado" && aluno.personalId) {
           const quando = new Date(Date.now() + 2 * 86_400_000); quando.setHours(18, 0, 0, 0);
           agendamentos = [...agendamentos, { id: novoId(), alunoId, profissionalId: aluno.personalId, tipo: "avaliacao", inicio: quando.toISOString(), status: "marcado" }];

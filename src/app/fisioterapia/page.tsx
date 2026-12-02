@@ -40,7 +40,7 @@ export default function AreaFisio() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
+    <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
       <CabecalhoPagina titulo={`Olá, ${nomeEu ?? ""}`} subtitulo="Alunos encaminhados pela equipe e orientações para o treino"
         acao={<SeletorPessoa opcoes={fisios} tipo="fisioterapeuta" rotulo="Entrar como" />} />
       <div className="mb-6 grid grid-cols-3 gap-3">

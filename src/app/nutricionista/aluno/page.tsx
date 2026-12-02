@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useBanco } from "@/lib/db";
+import { useMeuIdNaEquipe } from "@/lib/sessao";
 import { Abas, Cartao, Carregando, GraficoLinha, Vazio } from "@/components/ui";
 import { CabecalhoAluno, Frequencia, HistoricoConsultas, PlanoAlimentarVisual, TreinoVisual } from "@/components/aluno";
 import { EditorPlanoAlimentar, FormConsulta } from "@/components/editores";
@@ -16,14 +17,15 @@ type Aba = "consulta" | "plano" | "exames" | "evolucao" | "treino" | "equipe";
 
 function Detalhe() {
   const db = useBanco();
+  const meuId = useMeuIdNaEquipe("p-nutri1");
   const id = useSearchParams().get("id") ?? "";
   const [aba, setAba] = useState<Aba>("consulta");
   const [editando, setEditando] = useState(false);
   const [registrando, setRegistrando] = useState(false);
   if (!db) return <Carregando />;
   const aluno = db.alunos.find((a) => a.id === id);
-  if (!aluno) return <main className="mx-auto max-w-5xl px-4 py-8"><Vazio>Paciente não encontrado.</Vazio></main>;
-  const nutriId = aluno.nutricionistaId ?? "p-nutri1";
+  if (!aluno) return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><Vazio>Paciente não encontrado.</Vazio></main>;
+  const nutriId = meuId === "p-nutri1" ? aluno.nutricionistaId ?? meuId : meuId;
   const plano = db.planosAlimentares.find((p) => p.alunoId === id && p.ativo);
   const pesos = [
     ...db.consultas.filter((c) => c.alunoId === id && c.pesoKg).map((c) => ({ x: new Date(c.data), y: c.pesoKg! })),
@@ -32,7 +34,7 @@ function Detalhe() {
   const adesao = db.consultas.filter((c) => c.alunoId === id && c.adesao).map((c) => ({ x: new Date(c.data), y: c.adesao! }));
 
   return (
-    <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">
+    <main className="w-full space-y-5 px-4 py-6 sm:px-6 lg:px-10">
       <Link href="/nutricionista/" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900">← Meus pacientes</Link>
       <CabecalhoAluno db={db} alunoId={id} />
       <MetaAluno db={db} alunoId={id} autorId={nutriId} />

@@ -67,7 +67,7 @@ Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobr
 
 O painel `/admin` exige `app_metadata.role = "platform_admin"` no Supabase Auth. Atribua essa permissão somente por uma operação administrativa confiável; não use `user_metadata`, uma allowlist de e-mails no frontend ou a chave `service_role` no navegador. A migração `0007_admin_access_controls.sql` adiciona o bloqueio manual de academias e alunos e as políticas RLS correspondentes.
 
-As migrações `0001` a `0009` estão aplicadas no projeto Supabase de produção (`sac`).
+As migrações `0001` a `0010` estão aplicadas no projeto Supabase de produção (`sac`).
 
 O painel `/admin` mostra as academias como clientes do SAC: assinantes, faturamento mensal (MRR), churn, LTV, CAC (a partir dos gastos de aquisição lançados no próprio painel) e contas criadas por mês. A mensalidade de cada academia é preenchida ali.
 
@@ -80,7 +80,11 @@ O painel `/admin` mostra as academias como clientes do SAC: assinantes, faturame
 
 O painel `/admin/videos` permite cadastrar vídeos de execução para os exercícios da biblioteca. A migração `0008_videos_exercicios.sql` cria a tabela e o bucket público de mídia; somente `platform_admin` pode enviar ou remover arquivos. Os vídeos aceitos são MP4/WebM, de 5 a 15 segundos e até 10 MB. O app não abre mais buscas externas no YouTube; o painel lista os exercícios pendentes e exporta essa lista em CSV. O navegador mantém até 12 vídeos em cache local para treinos com sinal fraco.
 
-**Atenção:** fora do login e do painel administrativo, as telas ainda usam dados locais de demonstração. Não use dados reais de alunos até concluir e validar a integração de persistência no Supabase.
+### Dados das telas
+
+Com o Supabase configurado, `useBanco()` e `alterar()` (`src/lib/db.ts`) usam `src/lib/banco-real.ts`: os dados da academia da sessão são lidos do banco (o RLS decide o que cada papel recebe) e cada alteração grava só as linhas que mudaram. Sem o Supabase, tudo continua no `localStorage` (modo demonstração).
+
+Quem vê o quê (migração `0010`): o dono vê tudo da academia; a recepção vê a operação (alunos, matrícula, check-in, cobrança, agenda, loja), sem dados de saúde; personal, nutricionista e fisioterapia veem só os alunos que atendem; o aluno vê o que é dele.
 
 ## Estrutura
 
