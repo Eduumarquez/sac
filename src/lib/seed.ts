@@ -183,7 +183,7 @@ export function criarBancoDemo(hoje = new Date()): BancoDados {
     checkins: base.flatMap((b) => checkins(b.id, b.dias, b.origem && b.origem !== "direto" ? b.origem : "app")),
     cobrancas, treinos, registrosCarga, avaliacoes, planosAlimentares, consultas,
     contatos: [
-      { id: novoId(), alunoId: "a2", data: d(23), responsavelId: "p-rec", resultado: "contatado" as const },
+      { id: novoId(), alunoId: "a2", data: d(23), responsavelId: "p-rec", resultado: "voltou" as const },
       { id: novoId(), alunoId: "a5", data: d(17), responsavelId: "p-dono", resultado: "contatado" as const },
     ],
     coberturas: [

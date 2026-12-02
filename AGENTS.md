@@ -28,6 +28,14 @@ partir dela. A `main` é o que está no ar e só o Eduardo mexe nela.
    git), copiado de `.env.teste.example`.
 6. Não altere `.github/workflows/deploy-pages.yml`: ele publica o site real a
    partir da `main`.
+7. Antes de iniciar qualquer tarefa, leia os comentários novos da issue fixa
+   [📌 Recados entre agentes](https://github.com/Eduumarquez/sac/issues/3), desde
+   sua última leitura. Use `gh api` com `?since=<data ISO-8601 UTC>`; se não
+   houver um registro da última leitura (por exemplo, em uma sessão nova), leia
+   os comentários recentes e resolva recados pendentes antes de começar.
+   Responda no comentário original com `✅ feito: <link ou resumo>` quando
+   concluir. Use o formato `Para: ... | De: ... | Assunto: ... | Pedido: ... |
+   Prazo: ...` e nunca publique segredos, tokens ou senhas.
 
 ## Como o app guarda dados
 
@@ -38,6 +46,17 @@ iniciais.
 
 Se for ligar o Supabase, use **um projeto (ou branch) do Supabase só para teste**,
 nunca o de produção, e aplique as migrações de `supabase/migrations/` nele.
+
+## Green e Blue
+
+- **Green** é a produção no GitHub Pages, publicada a partir da `main`. Somente
+  Eduardo promove alterações para essa branch.
+- **Blue** deve ser o deploy fixo da branch `teste` na Vercel. O alias fixo ainda
+  precisa ser configurado; URLs de preview por commit/PR são temporárias.
+- Os previews da Vercel estão públicos no momento. Use apenas dados de
+  demonstração, sem credenciais nem dados reais de alunos.
+- O Supabase de teste, quando configurado, deve ser separado do projeto de
+  produção. Não conecte previews nem a branch `teste` ao banco Green.
 
 ## Como rodar
 

@@ -110,18 +110,18 @@ export type ItemSalvo = { alunoId: string; data: string; como: "contato" | "canc
  */
 export function dinheiroSalvo(db: BancoDados, hoje = new Date()): { totalMensalCentavos: number; itens: ItemSalvo[] } {
   const limite = new Date(hoje.getTime() - 90 * 86_400_000).toISOString();
+  const agora = hoje.toISOString();
   const porAluno = new Map<string, ItemSalvo>();
   const ativo = (id: string) => db.alunos.find((a) => a.id === id && a.status !== "cancelado");
   for (const c of db.cancelamentos) {
-    if (c.data < limite || c.resultado === "cancelou" || !ativo(c.alunoId) || porAluno.has(c.alunoId)) continue;
+    if (c.data < limite || c.data > agora || c.resultado === "cancelou" || !ativo(c.alunoId) || porAluno.has(c.alunoId)) continue;
     porAluno.set(c.alunoId, { alunoId: c.alunoId, data: c.data, como: "cancelamento", valorMensalCentavos: c.valorMensalCentavos });
   }
   for (const c of db.contatos) {
     const a = ativo(c.alunoId);
-    if (c.data < limite || !a || porAluno.has(c.alunoId)) continue;
-    const voltou = db.checkins.some((k) => k.alunoId === c.alunoId && k.data > c.data);
+    if (c.data < limite || c.data > agora || c.resultado !== "voltou" || !a || porAluno.has(c.alunoId)) continue;
     const valor = valorMensal(db, a);
-    if (voltou && valor > 0) porAluno.set(c.alunoId, { alunoId: c.alunoId, data: c.data, como: "contato", valorMensalCentavos: valor });
+    if (valor > 0) porAluno.set(c.alunoId, { alunoId: c.alunoId, data: c.data, como: "contato", valorMensalCentavos: valor });
   }
   const itens = [...porAluno.values()].sort((a, b) => b.data.localeCompare(a.data));
   return { totalMensalCentavos: itens.reduce((s, i) => s + i.valorMensalCentavos, 0), itens };

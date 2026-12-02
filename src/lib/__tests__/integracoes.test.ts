@@ -19,6 +19,17 @@ describe("integrações da pesquisa", () => {
     expect(r.totalMensalCentavos).toBe(17990 * 2);
   });
 
+  it("não atribui retorno automaticamente por haver check-in depois de um contato", () => {
+    const base = criarBancoDemo(hoje);
+    const db = {
+      ...base,
+      cancelamentos: [],
+      contatos: base.contatos.map((c) => ({ ...c, resultado: "contatado" as const })),
+    };
+
+    expect(dinheiroSalvo(db, hoje)).toEqual({ totalMensalCentavos: 0, itens: [] });
+  });
+
   it("catraca bloqueia atraso acima de 15 dias e plano pausado", () => {
     const db = criarBancoDemo(hoje);
     expect(regraDeAcesso(db, "a3", hoje).liberado).toBe(true);
