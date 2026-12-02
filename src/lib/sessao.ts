@@ -34,6 +34,7 @@ export function podeAbrir(s: Sessao | null, caminho: string): boolean {
   const c = caminho.endsWith("/") ? caminho : caminho + "/";
   if (PUBLICAS.includes(c)) return true;
   if (!s) return false;
+  if (s.papel === "demo" && process.env.NODE_ENV === "production") return false;
   return ACESSO[s.papel].some((a) => c.startsWith(a));
 }
 

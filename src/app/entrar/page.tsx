@@ -7,6 +7,7 @@ import { useBanco } from "@/lib/db";
 import { acharConta, contasDemo, entrar, inicioDo, NOME_PAPEL, podeAbrir, type Sessao } from "@/lib/sessao";
 import { entrarComSupabase } from "@/lib/supabase/auth";
 import { supabaseConfigurado } from "@/lib/supabase/client";
+import { demonstracaoPermitida } from "@/lib/modo";
 import { Avatar, Botao, Campo, Carregando, estiloInput } from "@/components/ui";
 
 export default function Entrar() {
@@ -17,7 +18,8 @@ export default function Entrar() {
   const [erro, setErro] = useState("");
   const [opcoes, setOpcoes] = useState<Sessao[]>([]);
   const [carregando, setCarregando] = useState(false);
-  const modoDemo = !supabaseConfigurado();
+  const supabaseAtivo = supabaseConfigurado();
+  const modoDemo = demonstracaoPermitida(supabaseAtivo);
 
   function ir(s: Sessao) {
     entrar(s);
@@ -29,7 +31,7 @@ export default function Entrar() {
     e.preventDefault();
     setErro("");
     setOpcoes([]);
-    if (!modoDemo) {
+    if (supabaseAtivo) {
       setCarregando(true);
       try {
         const resultado = await entrarComSupabase(email, senha);
@@ -45,6 +47,10 @@ export default function Entrar() {
       } finally {
         setCarregando(false);
       }
+      return;
+    }
+    if (!modoDemo) {
+      setErro("O acesso ainda não está configurado neste ambiente. Fale com a equipe da academia.");
       return;
     }
     if (!db) return;
@@ -68,8 +74,10 @@ export default function Entrar() {
           <Campo rotulo="E-mail"><input type="email" autoComplete="username" required className={estiloInput} value={email} onChange={(e) => { setEmail(e.target.value); setErro(""); setOpcoes([]); }} placeholder="voce@exemplo.com" /></Campo>
           <Campo rotulo="Senha"><input type="password" autoComplete="current-password" required className={estiloInput} value={senha} onChange={(e) => { setSenha(e.target.value); setErro(""); setOpcoes([]); }} /></Campo>
           {erro && <p role="alert" className="text-sm text-red-700">{erro}</p>}
-          <Botao type="submit" className="w-full" disabled={carregando} icone={<LogIn size={18} />}>{carregando ? "Verificando..." : "Entrar"}</Botao>
-          <p className="text-xs text-zinc-500">{modoDemo ? "Modo demonstração: qualquer senha funciona para as contas de teste." : "Use o e-mail e a senha cadastrados pela academia. O acesso é liberado conforme seus perfis."}</p>
+          {!supabaseAtivo && !modoDemo && <p role="status" className="text-sm text-amber-800">O acesso por senha está temporariamente indisponível neste site.</p>}
+          <Botao type="submit" className="w-full" disabled={carregando || (!supabaseAtivo && !modoDemo)} icone={<LogIn size={18} />}>{carregando ? "Verificando..." : "Entrar"}</Botao>
+          {modoDemo && <p className="text-xs text-zinc-500">Modo demonstração: qualquer senha funciona para as contas de teste.</p>}
+          {supabaseAtivo && <p className="text-xs text-zinc-500">Use o e-mail e a senha cadastrados pela academia. O acesso é liberado conforme seus perfis.</p>}
         </form>
         {modoDemo && (
           <button onClick={() => ir({ papel: "demo", nome: "Demonstração" })} className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-dashed border-marca-300 bg-marca-50/50 p-4 text-left hover:bg-marca-50">

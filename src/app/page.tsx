@@ -81,9 +81,11 @@ export default function Inicio() {
         ))}
       </ol>
 
-      <p className="mt-10 rounded-2xl border border-zinc-200/70 bg-white/60 p-4 text-center text-sm text-zinc-500">
-        Modo demonstração: os dados ficam salvos só neste navegador. Na tela de entrar há contas de teste de cada perfil.
-      </p>
+      {process.env.NODE_ENV !== "production" && (
+        <p className="mt-10 rounded-2xl border border-zinc-200/70 bg-white/60 p-4 text-center text-sm text-zinc-500">
+          Modo demonstração: os dados ficam salvos só neste navegador. Na tela de entrar há contas de teste de cada perfil.
+        </p>
+      )}
     </main>
   );
 }
