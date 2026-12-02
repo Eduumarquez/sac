@@ -17,6 +17,7 @@ import { AgendaDoAluno } from "@/components/agenda";
 import { Modal, PagarPix, QR } from "@/components/cobranca";
 import { BarraMeta } from "@/components/meta";
 import { FluxoCancelamento } from "@/components/retencao";
+import { PrivacidadeAluno } from "@/components/privacidade";
 import type { Cobranca } from "@/lib/tipos";
 import type { Sensacao } from "@/lib/tipos";
 import { SeletorPessoa, usePessoaSelecionada } from "@/components/SeletorPessoa";
@@ -298,6 +299,7 @@ export default function AppAluno() {
                 <li className="flex justify-between"><span className="text-zinc-500">Nutricionista</span><span>{nutri?.nome ?? "—"}</span></li>
               </ul>
             </Cartao>
+            <PrivacidadeAluno db={db} alunoId={aluno.id} />
             <button onClick={() => setCancelando(true)} className="w-full py-3 text-center text-sm text-zinc-400 hover:text-zinc-600">Cancelar meu plano</button>
           </div>
         )}

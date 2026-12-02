@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLECOES, diferencas, montarBanco, ref, type Linha } from "../banco-real";
+import { COLECOES, diferencas, mensagemFalhaGravacao, montarBanco, ref, type Linha } from "../banco-real";
 import { criarBancoDemo } from "../seed";
 
 const AC = "00000000-0000-4000-8000-000000000001";
@@ -63,5 +63,17 @@ describe("banco de verdade: leitura", () => {
       { id: "e2", nome: "Bia", papel: "professor", papeis: [] },
     ] });
     expect(db.profissionais.map((p) => p.papel)).toEqual(["personal", "personal"]);
+  });
+});
+
+describe("banco de verdade: mensagens quando o banco recusa", () => {
+  it("explica check-in repetido e e-mail repetido", () => {
+    expect(mensagemFalhaGravacao({ code: "23505", message: 'duplicate key value violates unique constraint "checkins_um_por_dia"' })).toBe("Este aluno já fez check-in hoje.");
+    expect(mensagemFalhaGravacao({ code: "23505", message: 'violates unique constraint "alunos_email_ativo_unico"' })).toMatch(/mesmo e-mail|este e-mail/);
+  });
+  it("repassa o motivo das regras do banco e trata falta de permissão", () => {
+    expect(mensagemFalhaGravacao({ code: "23514", message: "CPF do aluno inválido." })).toMatch(/^CPF do aluno inválido\./);
+    expect(mensagemFalhaGravacao({ code: "42501", message: "x" })).toMatch(/permissão/);
+    expect(mensagemFalhaGravacao({ code: "XX000", message: "x" })).toMatch(/Não foi possível salvar/);
   });
 });
