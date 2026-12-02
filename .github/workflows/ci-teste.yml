@@ -1,0 +1,27 @@
+name: Verificação da branch teste
+
+# Roda os testes, o lint e o build em todo push e PR para a branch "teste".
+# Não publica nada: o site no ar só é atualizado a partir da main.
+on:
+  push:
+    branches: [teste]
+  pull_request:
+    branches: [teste]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build

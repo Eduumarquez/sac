@@ -47,6 +47,10 @@ npm run lint    # verificação de código
 npm run build   # build de produção
 ```
 
+## Ambiente de teste
+
+A branch `teste` é o ambiente de teste: colaboradores e agentes de IA trabalham nela (ou em branches criadas a partir dela) e abrem PRs para ela, nunca para a `main`. Veja [TESTE.md](TESTE.md) e [AGENTS.md](AGENTS.md).
+
 ## Site no ar
 
 O site é publicado automaticamente no GitHub Pages a cada push na `main`, pelo workflow `.github/workflows/deploy-pages.yml`: https://eduumarquez.github.io/sac/
