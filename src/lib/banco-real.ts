@@ -18,6 +18,7 @@ import type {
 } from "./tipos";
 import { useSessao } from "./sessao";
 import { criarClienteNavegador } from "./supabase/client";
+import { registrarErro } from "./monitoramento";
 
 export type Linha = Record<string, unknown>;
 
@@ -332,7 +333,10 @@ async function carregar(chave: string, academiaId: string, nomeAcademia: string)
     estado = { chave, academiaId, db: montarBanco(nomeAcademia, porTabela) };
     avisarTelas();
   } catch {
-    if (carregando === chave) aoFalhar("Não foi possível carregar os dados da academia. Atualize a página.");
+    if (carregando === chave) {
+      aoFalhar("Não foi possível carregar os dados da academia. Atualize a página.");
+      void registrarErro("Falha ao carregar os dados da academia");
+    }
   } finally {
     if (carregando === chave) carregando = "";
   }
@@ -393,6 +397,10 @@ export function alterarReal(fn: (db: BancoDados) => BancoDados): Promise<boolean
   if (!mudancas.length) return Promise.resolve(true);
   const resultado = fila.then(() => gravar(mudancas, academiaId)).then(() => true, (erro: { code?: string; message?: string }) => {
     aoFalhar(mensagemFalhaGravacao(erro));
+    // Recusas esperadas (regras, permissão, duplicidade) não são erro do sistema.
+    if (!["42501", "23514", "23505", "P0001"].includes(erro?.code ?? "")) {
+      void registrarErro(`Falha ao gravar: ${erro?.message ?? "sem mensagem"}`, `código ${erro?.code ?? "?"}; tabelas ${mudancas.map((m) => m.tabela).join(", ")}`);
+    }
     recarregarBancoReal();
     return false;
   });

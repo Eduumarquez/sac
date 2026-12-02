@@ -13,7 +13,7 @@ import { SessaoTreino } from "@/components/treino";
 import { LojaAluno } from "@/components/loja";
 import { TREINOS_FORA } from "@/lib/exercicios";
 import { SENSACOES, emojiSensacao } from "@/components/equipe";
-import { AgendaDoAluno } from "@/components/agenda";
+import { AgendaDoAluno, LembretesAgenda } from "@/components/agenda";
 import { Modal, PagarPix, QR } from "@/components/cobranca";
 import { BarraMeta } from "@/components/meta";
 import { FluxoCancelamento } from "@/components/retencao";
@@ -114,6 +114,7 @@ export default function AppAluno() {
         <p className="mb-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">Seu plano está pausado{aluno.pausadoAte ? ` até ${formatarData(aluno.pausadoAte)}` : ""}. Sem cobrança nesse período. Te esperamos na volta!</p>
       )}
       <AvisosCobertura db={db} alunoId={aluno.id} />
+      <LembretesAgenda db={db} alunoId={aluno.id} />
       {/* destaque: sequência e check-in */}
       <section className="rounded-3xl bg-gradient-to-br from-marca-700 to-marca-900 p-5 text-white shadow-lg">
         <div className="flex items-center justify-between">

@@ -67,7 +67,7 @@ Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobr
 
 O painel `/admin` exige `app_metadata.role = "platform_admin"` no Supabase Auth. Atribua essa permissão somente por uma operação administrativa confiável; não use `user_metadata`, uma allowlist de e-mails no frontend ou a chave `service_role` no navegador. A migração `0007_admin_access_controls.sql` adiciona o bloqueio manual de academias e alunos e as políticas RLS correspondentes.
 
-As migrações `0001` a `0012` estão aplicadas no projeto Supabase de produção (`sac`).
+As migrações `0001` a `0015` estão aplicadas no projeto Supabase de produção (`sac`).
 
 O painel `/admin` mostra as academias como clientes do SAC: assinantes, faturamento mensal (MRR), churn, LTV, CAC (a partir dos gastos de aquisição lançados no próprio painel) e contas criadas por mês. A mensalidade de cada academia é preenchida ali.
 
@@ -143,3 +143,10 @@ Nível: alto a partir de 50, médio a partir de 25. Os pesos devem ser calibrado
 ## LGPD
 
 Medidas corporais e evolução são dados de saúde (sensíveis). O campo `alunos.consentimento_saude_em` registra o consentimento explícito do aluno; não colete esses dados sem ele.
+
+### Operação: monitoramento e backup
+
+- **Erros do app:** erros no navegador de quem está logado e falhas inesperadas de gravação vão para a tabela `erros_app` (migração `0015`) e aparecem no `/admin`, em "Erros no app". Nada de dado de aluno é enviado.
+- **Site e login no ar:** `.github/workflows/monitoramento.yml` confere de hora em hora o site e o Supabase. Se falhar, o GitHub manda e-mail.
+- **Backup diário com teste de restauração:** `.github/workflows/backup.yml` copia o esquema `public` e as contas de login, restaura a cópia num PostgreSQL vazio, confere o número de linhas de cada tabela e guarda a cópia criptografada por 14 dias. Precisa de dois segredos do repositório: `SUPABASE_DB_URL` (conexão *Session pooler* do Supabase) e `BACKUP_PASSPHRASE`. Para abrir uma cópia: `gpg -d backup-AAAA-MM-DD.tar.gz.gpg > backup.tar.gz`.
+- **Migrações do zero:** a verificação dos PRs aplica todas as migrações num PostgreSQL vazio (`scripts/db/aplicar-migracoes.sh`).

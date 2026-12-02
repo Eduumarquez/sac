@@ -6,6 +6,7 @@ import { Check, CheckCircle2, ChevronDown, Inbox, Loader2, TriangleAlert, X } fr
 import type { NivelRisco } from "@/lib/risco";
 import { iniciais } from "@/lib/mascaras";
 import { definirAvisoDeFalha } from "@/lib/banco-real";
+import { instalarMonitoramento } from "@/lib/monitoramento";
 
 /* ---------------- estrutura ---------------- */
 
@@ -231,7 +232,7 @@ export function avisar(texto: string) {
 }
 
 export function Avisos() {
-  useEffect(() => { definirAvisoDeFalha(avisar); }, []);
+  useEffect(() => { definirAvisoDeFalha(avisar); instalarMonitoramento(); }, []);
   const lista = useSyncExternalStore(
     (cb) => { ouvintesAvisos.add(cb); return () => ouvintesAvisos.delete(cb); },
     () => avisos,

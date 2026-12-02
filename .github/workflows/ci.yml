@@ -23,3 +23,19 @@ jobs:
       - run: npm test
       - run: npm run lint
       - run: npm run build
+
+  migracoes:
+    # Confere que todas as migrações rodam do zero, em ordem, num PostgreSQL vazio.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: teste
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/db/aplicar-migracoes.sh "postgresql://postgres:teste@localhost:5432/postgres"
