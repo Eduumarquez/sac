@@ -9,6 +9,7 @@ import { formatarData } from "@/lib/datas";
 import { VERSAO_TERMO_SAUDE } from "@/lib/lgpd";
 import type { BancoDados } from "@/lib/tipos";
 import { Botao, Cartao, Confirmacao, avisar } from "./ui";
+import { baixarDadosDoAluno } from "./dados-aluno";
 
 /** No app do aluno: ver, revogar e dar de novo a autorização para dados de saúde. */
 export function PrivacidadeAluno({ db, alunoId }: { db: BancoDados; alunoId: string }) {
@@ -41,9 +42,13 @@ export function PrivacidadeAluno({ db, alunoId }: { db: BancoDados; alunoId: str
       ) : (
         <p className="text-sm text-zinc-600">Você não autorizou o uso dos seus dados de saúde. A equipe não consegue registrar avaliações, plano alimentar ou exames até você autorizar.</p>
       )}
-      <Botao tamanho="sm" variante="secundario" className="mt-3" disabled={salvando} onClick={() => (autorizado ? setConfirmar(true) : void definir(true))}>
-        {autorizado ? "Revogar autorização" : "Autorizar uso dos dados de saúde"}
-      </Botao>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Botao tamanho="sm" variante="secundario" disabled={salvando} onClick={() => (autorizado ? setConfirmar(true) : void definir(true))}>
+          {autorizado ? "Revogar autorização" : "Autorizar uso dos dados de saúde"}
+        </Botao>
+        {supabaseConfigurado() && <Botao tamanho="sm" variante="secundario" onClick={() => void baixarDadosDoAluno(alunoId, aluno.nome)}>Baixar meus dados</Botao>}
+      </div>
+      <p className="mt-2 text-xs text-zinc-500">Para apagar seus dados, peça à academia: ela faz isso pelo sistema.</p>
       <Confirmacao
         aberta={confirmar}
         titulo="Revogar a autorização?"

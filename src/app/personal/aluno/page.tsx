@@ -13,6 +13,7 @@ import { MetaAluno } from "@/components/meta";
 import { AgendarAtendimento } from "@/components/agenda";
 import { SessoesDoAluno } from "@/components/loja";
 import { EncaminharFisio } from "@/components/saude";
+import { DocumentosAluno, HistoricoAlteracoes } from "@/components/dados-aluno";
 
 type Aba = "treino" | "avaliacao" | "evolucao" | "nutricao" | "equipe";
 
@@ -46,6 +47,7 @@ function Detalhe() {
       {aba === "treino" && !editando && <SessoesDoAluno db={db} alunoId={id} papel="personal" />}
 
       {aba === "equipe" && <LinhaDoTempo db={db} alunoId={id} autorId={personalId} />}
+      {aba === "equipe" && <div className="grid gap-3 xl:grid-cols-2"><DocumentosAluno alunoId={id} /><HistoricoAlteracoes alunoId={id} /></div>}
 
       {aba === "avaliacao" && (
         <>
