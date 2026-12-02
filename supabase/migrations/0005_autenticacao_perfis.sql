@@ -1,4 +1,5 @@
 -- Perfis Supabase Auth podem ter mais de uma função na mesma academia.
+-- Version 0005 follows main's existing 0004 coverage migration.
 
 alter type papel_equipe add value if not exists 'fisioterapeuta';
 

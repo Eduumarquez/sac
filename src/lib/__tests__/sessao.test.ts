@@ -4,6 +4,7 @@ import { acharConta, podeAbrir, type Sessao } from "../sessao";
 
 const aluno: Sessao = { papel: "aluno", id: "a1", nome: "Mariana" };
 const personal: Sessao = { papel: "personal", id: "p-pers1", nome: "Lucas" };
+const admin: Sessao = { papel: "admin", id: "auth-admin", nome: "Admin" };
 
 describe("acesso por perfil", () => {
   it("aluno só abre o app dele", () => {
@@ -15,6 +16,11 @@ describe("acesso por perfil", () => {
     expect(podeAbrir(personal, "/personal/aluno/")).toBe(true);
     expect(podeAbrir(personal, "/painel/")).toBe(false);
     expect(podeAbrir(personal, "/aluno/")).toBe(false);
+  });
+  it("admin da plataforma só abre o painel administrativo", () => {
+    expect(podeAbrir(admin, "/admin/")).toBe(true);
+    expect(podeAbrir(admin, "/painel/")).toBe(false);
+    expect(podeAbrir(admin, "/aluno/")).toBe(false);
   });
   it("sem login só as páginas públicas", () => {
     expect(podeAbrir(null, "/")).toBe(true);

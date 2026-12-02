@@ -153,6 +153,18 @@ export type ContatoRetencao = {
   resultado: "contatado" | "voltou" | "sem_resposta";
 };
 
+export type CoberturaPersonal = {
+  id: string;
+  personalId: string;
+  substitutoId: string;
+  dia: string;
+  inicio: string;
+  fim: string;
+  alunosIds: string[];
+  status: "confirmada" | "cancelada";
+  criadaEm: string;
+};
+
 /** Recado deixado por alguém da equipe na ficha do aluno. */
 export type Nota = { id: string; alunoId: string; autorId: string; data: string; texto: string };
 
@@ -169,6 +181,7 @@ export type PedidoCancelamento = { id: string; alunoId: string; data: string; mo
 
 export type Aula = { id: string; nome: string; inicio: string; duracaoMin: number; profissionalId: string; vagas: number; inscritos: string[] };
 export type Agendamento = { id: string; alunoId: string; profissionalId: string; tipo: "avaliacao" | "consulta"; inicio: string; status: "marcado" | "feito" | "faltou" };
+export type AgendamentoCobertura = { coberturaId: string; agendamentoId: string; alunoId: string };
 
 /** Tentativa de entrada na academia (catraca / QR). */
 export type Acesso = { id: string; alunoId: string; data: string; liberado: boolean; motivo?: string; via: ViaCheckin };
@@ -218,6 +231,8 @@ export type BancoDados = {
   planosAlimentares: PlanoAlimentar[];
   consultas: ConsultaNutricional[];
   contatos: ContatoRetencao[];
+  coberturas: CoberturaPersonal[];
+  agendamentosCobertura: AgendamentoCobertura[];
   notas: Nota[];
   feedbacks: FeedbackTreino[];
   metas: Meta[];

@@ -34,8 +34,12 @@ function nomeDaAcademia(relacao?: AcademiaRelacionada): string | undefined {
   return registro?.nome;
 }
 
-export function sessoesDoUsuario(equipe: MembroAutenticado[], alunos: AlunoAutenticado[]): Sessao[] {
-  const sessoes: Sessao[] = [];
+export function sessoesDoUsuario(
+  equipe: MembroAutenticado[],
+  alunos: AlunoAutenticado[],
+  admin?: Sessao,
+): Sessao[] {
+  const sessoes: Sessao[] = admin ? [admin] : [];
   const adicionadas = new Set<string>();
 
   for (const membro of equipe) {
@@ -106,9 +110,19 @@ export async function entrarComSupabase(email: string, senha: string): Promise<R
     };
   }
 
+  const sessaoAdmin: Sessao | undefined = autenticacao.user.app_metadata?.role === "platform_admin"
+    ? {
+        papel: "admin",
+        id: autenticacao.user.id,
+        nome: typeof autenticacao.user.user_metadata?.full_name === "string"
+          ? autenticacao.user.user_metadata.full_name.trim() || "Administrador"
+          : "Administrador",
+      }
+    : undefined;
   const sessoes = sessoesDoUsuario(
     (equipe.data ?? []) as MembroAutenticado[],
     (alunos.data ?? []) as AlunoAutenticado[],
+    sessaoAdmin,
   );
   if (sessoes.length) return { sessoes };
 

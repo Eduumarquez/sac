@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Apple, Building2, ClipboardSignature, Dumbbell, LogIn, LogOut, Menu, RotateCcw, ScanLine, Smartphone, Stethoscope, X } from "lucide-react";
+import { Apple, Building2, ClipboardSignature, Dumbbell, LogIn, LogOut, Menu, RotateCcw, ScanLine, ShieldCheck, Smartphone, Stethoscope, X } from "lucide-react";
 import { reiniciarDemo } from "@/lib/db";
 import { ACESSO, NOME_PAPEL, sair, useSessao } from "@/lib/sessao";
 import { sairDoSupabase } from "@/lib/supabase/auth";
 import { Confirmacao, avisar } from "./ui";
 
 export const AREAS = [
+  { href: "/admin/", rotulo: "Admin da plataforma", icone: ShieldCheck },
   { href: "/matricula/", rotulo: "Matrícula", icone: ClipboardSignature },
   { href: "/painel/", rotulo: "Academia", icone: Building2 },
   { href: "/recepcao/", rotulo: "Recepção", icone: ScanLine },
@@ -25,10 +26,18 @@ export function Cabecalho() {
   const [confirmar, setConfirmar] = useState(false);
   const sessao = useSessao();
   const router = useRouter();
-  const areas = sessao && sessao.papel !== "aluno" ? AREAS.filter((a) => ACESSO[sessao.papel].includes(a.href)) : [];
+  const areas = sessao ? AREAS.filter((a) => ACESSO[sessao.papel].includes(a.href)) : [];
   const ativa = areas.find((a) => caminho.startsWith(a.href.replace(/\/$/, "")));
   const demo = sessao?.papel === "demo";
   useEffect(() => setMenu(false), [caminho]);
+  useEffect(() => {
+    if (!menu) return;
+    const fecharComEscape = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") setMenu(false);
+    };
+    window.addEventListener("keydown", fecharComEscape);
+    return () => window.removeEventListener("keydown", fecharComEscape);
+  }, [menu]);
   async function fazerSaida() {
     const erro = await sairDoSupabase();
     if (erro) { avisar(erro); return; }
@@ -39,25 +48,29 @@ export function Cabecalho() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-        <Link href="/" className="flex items-center gap-2 font-bold text-zinc-900">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-marca-700 text-sm text-white">S</span>
-          <span className="hidden sm:inline">SAC</span>
+    <header className="sticky top-0 z-40 border-b border-white/70 bg-white/85 shadow-[0_8px_30px_-24px_rgba(15,23,42,0.35)] backdrop-blur-xl">
+      <div className="mx-auto flex min-h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
+        <Link href="/" aria-label="SAC, início" className="flex shrink-0 items-center gap-2.5 font-bold text-zinc-900">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-marca-700 to-sky-500 text-base text-white shadow-md shadow-marca-700/20">S</span>
+          <span className="hidden sm:block">
+            <span className="block leading-tight">SAC</span>
+            <span className="block text-[10px] font-medium tracking-wide text-zinc-400">GESTÃO EM MOVIMENTO</span>
+          </span>
         </Link>
 
-        {ativa && areas.length > 1 && (
-          <span className="flex items-center gap-1.5 text-sm font-medium text-zinc-700 lg:hidden">
-            <ativa.icone size={16} className="text-marca-600" /> {ativa.rotulo}
+        {ativa && (
+          <span className={`flex min-w-0 items-center gap-2 rounded-full bg-marca-50 px-3 py-1.5 text-sm font-semibold text-marca-800 ${areas.length > 1 ? "xl:hidden" : ""}`}>
+            <ativa.icone size={16} className="shrink-0 text-marca-600" />
+            <span className="truncate">{ativa.rotulo}</span>
           </span>
         )}
 
-        <nav aria-label="Áreas do sistema" className="ml-4 hidden gap-1 lg:flex">
+        <nav aria-label="Áreas do sistema" className="ml-3 hidden min-w-0 flex-1 items-center gap-1 xl:flex">
           {areas.length > 1 && areas.map((a) => {
             const on = a === ativa;
             return (
-              <Link key={a.href} href={a.href} aria-current={on ? "page" : undefined} className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm transition-colors ${on ? "bg-marca-50 font-medium text-marca-800" : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"}`}>
-                <a.icone size={16} /> {a.rotulo}
+              <Link key={a.href} href={a.href} aria-current={on ? "page" : undefined} className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3 text-[13px] transition-colors ${on ? "border-marca-100 bg-marca-50 font-semibold text-marca-800" : "border-transparent text-zinc-600 hover:border-zinc-200 hover:bg-white hover:text-zinc-900"}`}>
+                <a.icone size={16} aria-hidden="true" /> {a.rotulo}
               </Link>
             );
           })}
@@ -65,27 +78,32 @@ export function Cabecalho() {
 
         <div className="ml-auto flex items-center gap-1">
           {demo && (
-            <button onClick={() => setConfirmar(true)} title="Reiniciar demonstração" aria-label="Reiniciar demonstração" className="hidden rounded-lg p-2 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 lg:flex">
+            <button onClick={() => setConfirmar(true)} title="Reiniciar demonstração" aria-label="Reiniciar demonstração" className="hidden h-10 w-10 items-center justify-center rounded-xl text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 sm:flex">
               <RotateCcw size={16} />
             </button>
           )}
           {sessao && !demo && (
-            <span className="hidden flex-col items-end text-right leading-tight sm:flex">
-              <span className="text-sm font-medium text-zinc-800">{sessao.nome}</span>
-              <span className="text-[11px] text-zinc-400">{NOME_PAPEL[sessao.papel]}</span>
+            <span className="flex items-center gap-2 rounded-full border border-zinc-200/80 bg-white/80 py-1 pl-1 pr-3" aria-label={`${sessao.nome}, ${NOME_PAPEL[sessao.papel]}`}>
+              <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-marca-100 to-sky-100 text-sm font-bold text-marca-800">
+                {sessao.nome.trim().charAt(0).toLocaleUpperCase("pt-BR")}
+              </span>
+              <span className="hidden flex-col leading-tight sm:flex">
+                <span className="max-w-28 truncate text-xs font-semibold text-zinc-800">{sessao.nome}</span>
+                <span className="text-[10px] text-zinc-500">{NOME_PAPEL[sessao.papel]}</span>
+              </span>
             </span>
           )}
           {sessao ? (
-            <button onClick={fazerSaida} className={`items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 ${areas.length > 1 ? "hidden lg:flex" : "flex"}`}>
-              <LogOut size={16} /> Sair
+            <button onClick={fazerSaida} aria-label="Sair da conta" title="Sair da conta" className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 transition-colors hover:bg-rose-50 hover:text-rose-700">
+              <LogOut size={17} />
             </button>
           ) : sessao === null && caminho !== "/entrar/" && (
-            <Link href="/entrar/" className="flex items-center gap-1.5 rounded-lg bg-marca-700 px-3 py-2 text-sm font-medium text-white hover:bg-marca-800">
+            <Link href="/entrar/" className="flex min-h-10 items-center gap-1.5 rounded-xl bg-marca-700 px-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-marca-800">
               <LogIn size={16} /> Entrar
             </Link>
           )}
           {areas.length > 1 && (
-            <button onClick={() => setMenu(!menu)} aria-label={menu ? "Fechar menu" : "Abrir menu"} aria-expanded={menu} className="rounded-lg p-2 text-zinc-700 hover:bg-zinc-100 lg:hidden">
+            <button onClick={() => setMenu(!menu)} aria-label={menu ? "Fechar menu de áreas" : "Abrir menu de áreas"} aria-expanded={menu} aria-controls="menu-areas" className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 xl:hidden">
               {menu ? <X size={22} /> : <Menu size={22} />}
             </button>
           )}
@@ -93,22 +111,34 @@ export function Cabecalho() {
       </div>
 
       {menu && (
-        <div className="animar-entrada border-t border-zinc-100 bg-white px-4 pb-4 pt-2 shadow-lg lg:hidden">
-          <nav aria-label="Áreas do sistema" className="grid gap-1">
+        <div id="menu-areas" className="animar-entrada border-t border-zinc-100 bg-white/95 px-4 pb-5 pt-4 shadow-xl xl:hidden">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-zinc-900">Acesse sua área</p>
+                <p className="text-xs text-zinc-500">{demo ? "Explore as áreas do sistema" : `Olá, ${sessao?.nome.split(" ")[0]}`}</p>
+              </div>
+              {demo && (
+                <button onClick={() => setConfirmar(true)} className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100">
+                  <RotateCcw size={16} /> Reiniciar
+                </button>
+              )}
+            </div>
+            <nav aria-label="Áreas do sistema" className="grid gap-2 sm:grid-cols-2">
             {areas.map((a) => (
-              <Link key={a.href} href={a.href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-base ${a === ativa ? "bg-marca-50 font-medium text-marca-800" : "text-zinc-700"}`}>
-                <a.icone size={20} /> {a.rotulo}
+              <Link key={a.href} href={a.href} aria-current={a === ativa ? "page" : undefined} className={`flex min-h-14 items-center gap-3 rounded-2xl border px-4 py-3 transition-colors ${a === ativa ? "border-marca-200 bg-marca-50 text-marca-900" : "border-zinc-200 bg-white text-zinc-700 hover:border-marca-200 hover:bg-marca-50/50"}`}>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${a === ativa ? "bg-white text-marca-700 shadow-sm" : "bg-zinc-100 text-zinc-600"}`}>
+                  <a.icone size={19} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{a.rotulo}</span>
+                  {a === ativa && <span className="mt-0.5 block text-xs text-marca-700">Área atual</span>}
+                </span>
+                {a === ativa && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-500" />}
               </Link>
             ))}
-          </nav>
-          {demo && (
-            <button onClick={() => setConfirmar(true)} className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-zinc-500">
-              <RotateCcw size={18} /> Reiniciar demonstração
-            </button>
-          )}
-          <button onClick={fazerSaida} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-zinc-700">
-            <LogOut size={18} /> Sair{sessao ? ` (${sessao.nome})` : ""}
-          </button>
+            </nav>
+          </div>
         </div>
       )}
 

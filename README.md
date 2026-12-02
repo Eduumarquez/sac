@@ -65,7 +65,13 @@ Por enquanto o app é exportado como site estático (`output: "export"`). Quando
 2. No painel do Supabase, abra **SQL Editor** e execute, em ordem, os arquivos de `supabase/migrations/`.
 3. Copie a URL do projeto e a chave `anon` (em **Project Settings > API**) para o `.env.local`.
 
-No login integrado, o usuário Auth precisa estar associado previamente a uma linha de `equipe` e/ou `alunos`. Para o piloto, crie a conta em **Authentication > Users** e associe o UUID do usuário ao perfil correspondente no SQL Editor. Nunca exponha a chave `service_role` no navegador. A migração `0004_autenticacao_perfis.sql` permite múltiplas funções para o mesmo membro da equipe. A criação e o convite de contas pela interface administrativa ainda não estão implementados.
+No login integrado, o usuário Auth precisa estar associado previamente a uma linha de `equipe` e/ou `alunos`. Para o piloto, crie a conta em **Authentication > Users** e associe o UUID do usuário ao perfil correspondente no SQL Editor. Nunca exponha a chave `service_role` no navegador. A migração `0005_autenticacao_perfis.sql` permite múltiplas funções para o mesmo membro da equipe. A criação e o convite de contas pela interface administrativa ainda não estão implementados.
+
+### Administração da plataforma
+
+O painel `/admin` exige que uma conta autenticada tenha `app_metadata.role = "platform_admin"` no Supabase Auth. Essa permissão deve ser atribuída por um operador confiável no Supabase; não use `user_metadata`, allowlist de e-mails no frontend ou a chave `service_role` no navegador. A migração `0007_admin_access_controls.sql` adiciona o bloqueio manual de academias e alunos e as políticas RLS correspondentes.
+
+As migrações `0005` a `0007` foram numeradas após a cobertura `0004` já presente em `main`. Ainda não aplique essas migrações em um projeto remoto; primeiro valide-as no ambiente de teste com a sequência reconciliada.
 
 Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobrancas`, `treinos`, `exercicios_treino`, `registros_carga` e `contatos_retencao`. As políticas atuais isolam dados por academia, mas ainda não aplicam uma matriz completa de permissões por função. Antes de armazenar dados reais, implemente e valide essa matriz e substitua as operações de demonstração de `src/lib/db.ts` por chamadas ao Supabase.
 

@@ -35,6 +35,7 @@ function migrar(db: BancoDados): BancoDados {
   return {
     ...db,
     notas: db.notas ?? [], feedbacks: db.feedbacks ?? [],
+    coberturas: db.coberturas ?? [], agendamentosCobertura: db.agendamentosCobertura ?? [],
     metas: db.metas ?? novo.metas, cancelamentos: db.cancelamentos ?? [],
     aulas: db.aulas ?? novo.aulas, agendamentos: db.agendamentos ?? novo.agendamentos,
     acessos: db.acessos ?? [], lembretes: db.lembretes ?? [],

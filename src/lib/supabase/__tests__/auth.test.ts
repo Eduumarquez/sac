@@ -37,4 +37,9 @@ describe("perfis de acesso Supabase", () => {
 
     expect(sessoes).toEqual([]);
   });
+
+  it("inclui o acesso de administrador da plataforma sem perfil de academia", () => {
+    const admin = { papel: "admin" as const, id: "auth-admin", nome: "Admin" };
+    expect(sessoesDoUsuario([], [], admin)).toEqual([admin]);
+  });
 });
