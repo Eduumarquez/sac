@@ -28,7 +28,7 @@ export default function AreaNutricionista() {
   const nomeEu = nutris.find((p) => p.id === eu)?.nome.split(" ")[0];
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
+    <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
       <CabecalhoPagina titulo={`Olá, ${nomeEu}`} subtitulo="Seus pacientes, retornos e planos alimentares" acao={<SeletorPessoa opcoes={nutris} tipo="nutricionista" rotulo="Entrar como" />} />
 
       <div className="mb-6 grid grid-cols-3 gap-3">

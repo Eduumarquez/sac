@@ -75,7 +75,7 @@ export default function Painel() {
     (filtro === "todos" || (filtro === "risco" ? risco.nivel !== "baixo" : diasEntre(new Date(aluno.matriculadoEm), dados.hoje) <= 30)));
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
       <CabecalhoPagina
         titulo={`${saudacao()}, Eduardo`}
         subtitulo={`${db.academia.nome} · ${dados.hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}`}

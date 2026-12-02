@@ -69,7 +69,7 @@ export default function Recepcao() {
   const entradas = db.acessos.filter((a) => a.data.slice(0, 10) === hojeISO).sort((a, b) => b.data.localeCompare(a.data));
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
       <CabecalhoPagina titulo="Recepção" subtitulo="Entrada por QR code, regra da catraca e check-in de Wellhub e Totalpass" />
 
       {resultado && (

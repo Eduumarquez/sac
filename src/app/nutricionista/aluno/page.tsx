@@ -22,7 +22,7 @@ function Detalhe() {
   const [registrando, setRegistrando] = useState(false);
   if (!db) return <Carregando />;
   const aluno = db.alunos.find((a) => a.id === id);
-  if (!aluno) return <main className="mx-auto max-w-5xl px-4 py-8"><Vazio>Paciente não encontrado.</Vazio></main>;
+  if (!aluno) return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><Vazio>Paciente não encontrado.</Vazio></main>;
   const nutriId = aluno.nutricionistaId ?? "p-nutri1";
   const plano = db.planosAlimentares.find((p) => p.alunoId === id && p.ativo);
   const pesos = [
@@ -32,7 +32,7 @@ function Detalhe() {
   const adesao = db.consultas.filter((c) => c.alunoId === id && c.adesao).map((c) => ({ x: new Date(c.data), y: c.adesao! }));
 
   return (
-    <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">
+    <main className="w-full space-y-5 px-4 py-6 sm:px-6 lg:px-10">
       <Link href="/nutricionista/" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900">← Meus pacientes</Link>
       <CabecalhoAluno db={db} alunoId={id} />
       <MetaAluno db={db} alunoId={id} autorId={nutriId} />

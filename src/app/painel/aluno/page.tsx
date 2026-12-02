@@ -24,13 +24,13 @@ function Ficha() {
   const [cancelando, setCancelando] = useState(false);
   if (!db) return <Carregando />;
   const aluno = db.alunos.find((a) => a.id === id);
-  if (!aluno) return <main className="mx-auto max-w-5xl px-4 py-8"><Vazio>Aluno não encontrado.</Vazio></main>;
+  if (!aluno) return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><Vazio>Aluno não encontrado.</Vazio></main>;
   const profs = (papel: string) => db.profissionais.filter((p) => p.papel === papel);
   const atualizar = (campo: "personalId" | "nutricionistaId" | "planoId" | "status", valor: string) =>
     alterar((d) => ({ ...d, alunos: d.alunos.map((a) => (a.id === id ? { ...a, [campo]: valor || undefined } : a)) }));
 
   return (
-    <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">
+    <main className="w-full space-y-5 px-4 py-6 sm:px-6 lg:px-10">
       <Link href="/painel/" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900">← Voltar ao painel</Link>
       <CabecalhoAluno db={db} alunoId={id} />
       <FluxoCancelamento db={db} alunoId={id} origem="recepcao" aberto={cancelando} aoFechar={() => setCancelando(false)} />

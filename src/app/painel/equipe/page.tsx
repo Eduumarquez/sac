@@ -80,15 +80,15 @@ export default function EquipeDaAcademia() {
   }
 
   if (!supabaseConfigurado()) {
-    return <main className="mx-auto max-w-3xl px-4 py-8"><p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">A gestão da equipe funciona só com o sistema conectado ao banco. No modo demonstração a equipe é de exemplo.</p></main>;
+    return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">A gestão da equipe funciona só com o sistema conectado ao banco. No modo demonstração a equipe é de exemplo.</p></main>;
   }
   if (sessao && !academiaId) {
-    return <main className="mx-auto max-w-3xl px-4 py-8"><p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">Só o dono da academia gerencia a equipe.</p></main>;
+    return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">Só o dono da academia gerencia a equipe.</p></main>;
   }
   if (!membros && !erro) return <Carregando />;
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
+    <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
       <CabecalhoPagina titulo="Equipe" subtitulo={sessao?.academiaNome} voltar={{ href: "/painel/", rotulo: "Painel" }} />
       {erro && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{erro}</p>}
 

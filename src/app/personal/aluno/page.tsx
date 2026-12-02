@@ -23,13 +23,13 @@ function Detalhe() {
   const [avaliando, setAvaliando] = useState(false);
   if (!db) return <Carregando />;
   const aluno = db.alunos.find((a) => a.id === id);
-  if (!aluno) return <main className="mx-auto max-w-5xl px-4 py-8"><Vazio>Aluno não encontrado.</Vazio></main>;
+  if (!aluno) return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><Vazio>Aluno não encontrado.</Vazio></main>;
   const treino = db.treinos.find((t) => t.alunoId === id && t.ativo);
   const personalId = aluno.personalId ?? "p-pers1";
   const ultimaAltura = db.avaliacoes.filter((a) => a.alunoId === id).sort((a, b) => b.data.localeCompare(a.data))[0]?.alturaCm;
 
   return (
-    <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">
+    <main className="w-full space-y-5 px-4 py-6 sm:px-6 lg:px-10">
       <Link href="/personal/" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900">← Meus alunos</Link>
       <CabecalhoAluno db={db} alunoId={id} />
       <MetaAluno db={db} alunoId={id} autorId={personalId} />

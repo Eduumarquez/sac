@@ -36,7 +36,7 @@ export default function AreaPersonal() {
   const nomeEu = personais.find((p) => p.id === eu)?.nome.split(" ")[0];
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
+    <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
       <CabecalhoPagina titulo={`Olá, ${nomeEu}`} subtitulo="Seus alunos e o que fazer por cada um" acao={<SeletorPessoa opcoes={personais} tipo="personal" rotulo="Entrar como" />} />
 
       <div className="mb-6 grid grid-cols-3 gap-3">

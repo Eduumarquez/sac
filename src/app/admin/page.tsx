@@ -110,7 +110,7 @@ export default function AdminPlataforma() {
   }
 
   if (erro && !dados) {
-    return <main className="mx-auto max-w-6xl px-4 py-8"><p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{erro}</p></main>;
+    return <main className="w-full px-4 py-8 sm:px-6 lg:px-10"><p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{erro}</p></main>;
   }
   if (!dados) return <Carregando />;
 
@@ -122,7 +122,7 @@ export default function AdminPlataforma() {
   const semPreco = dados.academias.some((a) => !a.cancelada_em && !a.valor_assinatura_centavos);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
       <CabecalhoPagina titulo="Administração do SAC" subtitulo="As academias são os clientes da plataforma" />
       <Link href="/admin/videos/" className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-marca-200 bg-marca-50 px-4 text-sm font-semibold text-marca-800 hover:bg-marca-100">
         <Video size={17} /> Gerenciar vídeos dos exercícios
