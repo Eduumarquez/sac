@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api -X PUT repos/Eduumarquez/sac/pulls/*/merge)",
+      "Bash(gh api -X PUT repos/Eduumarquez/sac/pulls/*/merge *)"
+    ]
+  }
+}
