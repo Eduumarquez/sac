@@ -1,66 +1,40 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PONTO_LOGO, TRACO_LOGO } from "@/components/marca/Logo";
+import { NOME } from "@/lib/marca";
 
 /**
  * A abertura.
  *
- * Tela de verniz negro. Um fio de terracota entra pela borda de baixo e percorre um
- * labirinto quadrado até o centro, enquanto as letras correm de Alfa a Ômega (do começo ao fim).
- * No centro, o fio vira um ponto. O fio é puxado de volta, a tela se abre a partir do centro,
- * como uma íris, e o ponto voa até virar o ponto final do título.
+ * Tela azul. Uma linha grossa e arredondada desenha o símbolo do Mítos (o fio entrando no
+ * labirinto até o centro), o ponto dourado aparece no fim, e o nome sobe letra por letra.
+ * Depois o símbolo voa até o cabeçalho e a tela azul se desfaz: começam a entrar as linhas
+ * que desenham o labirinto.
  *
- * Roda só na primeira visita da sessão. Quem pede menos movimento não vê.
+ * Roda só na primeira visita da sessão; quem pede menos movimento não vê.
  * Um script no começo da página decide isso antes de pintar a tela (scriptAbertura).
+ * Para revisar um instante: ?abertura=1500 congela a abertura em 1,5 s.
  */
 
 export const CHAVE_ABERTURA = "mitos-abertura-vista";
 
-/** Roda antes de a página aparecer: decide se a abertura acontece e trava a rolagem. */
 export const scriptAbertura = `(function(){var d=document.documentElement;d.setAttribute('data-js','');try{if(/[?&]abertura=/.test(location.search)){d.setAttribute('data-abertura','rodando');d.classList.add('travado')}else if(sessionStorage.getItem('${CHAVE_ABERTURA}')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.setAttribute('data-abertura','feita')}else{d.setAttribute('data-abertura','rodando');d.classList.add('travado')}}catch(e){d.setAttribute('data-abertura','feita')}})();`;
 
-const LETRAS = "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ";
-
 const suave = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const saida = (t: number) => 1 - Math.pow(1 - t, 4);
+const saida = (t: number) => 1 - Math.pow(1 - t, 3);
+const fase = (t: number, de: number, dur: number) => Math.max(0, Math.min(1, (t - de) / dur));
 
-/** Posição de um elemento na página, ignorando transformações (o título ainda está escondido). */
-function posicaoNaPagina(el: HTMLElement) {
-  let x = el.offsetWidth / 2, y = el.offsetHeight / 2;
-  let a: HTMLElement | null = el;
-  while (a) { x += a.offsetLeft; y += a.offsetTop; a = a.offsetParent as HTMLElement | null; }
-  return { x, y };
-}
-
-/** Espiral quadrada de fora para dentro, começando abaixo da tela. Devolve o caminho e o ponto final. */
-function labirinto(w: number, h: number) {
-  const lado = Math.min(w, h) * (w < 640 ? 0.78 : 0.56);
-  const passo = Math.max(14, lado / 15);
-  let x = w / 2 - lado / 2;
-  let y = h / 2 + lado / 2;
-  let d = `M${x},${h + 40} L${x},${y}`;
-  const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-  // para cima L, direita L, baixo L, esquerda L-p, cima L-p, direita L-2p, baixo L-2p...
-  for (let i = 0; ; i++) {
-    const comp = i === 0 ? lado : lado - passo * Math.floor((i - 1) / 2);
-    if (comp < passo * 0.9) break;
-    const [dx, dy] = dirs[i % 4];
-    x += dx * comp; y += dy * comp;
-    d += ` L${x.toFixed(1)},${y.toFixed(1)}`;
-  }
-  return { d, fim: { x, y } };
-}
+const T = { traco: 1500, ponto: 1350, nome: 1650, saida: 2900, fim: 3700 };
 
 export function Abertura() {
-  // a capa já vem no HTML (o CSS só mostra quando a abertura vai rodar), para cobrir a tela desde a primeira pintura
   const [estado, setEstado] = useState<"espera" | "ativa" | "fim">("espera");
   const ativa = estado === "ativa";
   const capa = useRef<HTMLDivElement>(null);
+  const simbolo = useRef<HTMLDivElement>(null);
   const traco = useRef<SVGPathElement>(null);
-  const ponto = useRef<HTMLSpanElement>(null);
-  const letra = useRef<HTMLSpanElement>(null);
-  const textos = useRef<HTMLDivElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
+  const ponto = useRef<SVGCircleElement>(null);
+  const nome = useRef<HTMLDivElement>(null);
   const pular = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -70,28 +44,27 @@ export function Abertura() {
   useEffect(() => {
     if (!ativa) return;
     const raiz = document.documentElement;
-    const w = window.innerWidth, h = window.innerHeight;
     window.scrollTo(0, 0);
-    const { d, fim } = labirinto(w, h);
-    const p = traco.current!, s = svg.current!, c = capa.current!, pt = ponto.current!, l = letra.current!, tx = textos.current!;
-    s.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    p.setAttribute("d", d);
+    const p = traco.current!, pt = ponto.current!, c = capa.current!, s = simbolo.current!, nm = nome.current!;
     const total = p.getTotalLength();
     p.style.strokeDasharray = `${total} ${total}`;
-    p.style.strokeDashoffset = String(total);
-    pt.style.transform = `translate(${fim.x}px, ${fim.y}px) translate(-50%, -50%) scale(0)`;
-
-    const alvoEl = document.querySelector<HTMLElement>('[data-fio="0"]');
-    const alvo = alvoEl ? posicaoNaPagina(alvoEl) : { x: w / 2, y: h / 2 };
-    const tamFinal = alvoEl ? Math.max(8, parseFloat(getComputedStyle(alvoEl.parentElement!).fontSize) * 0.15) : 10;
-    const raio = Math.hypot(Math.max(fim.x, w - fim.x), Math.max(fim.y, h - fim.y));
-
-    const T = { desenho: 1750, pausa: 350, puxar: 500, iris: 1000 };
-    const inicio = performance.now();
-    // para revisar: ?abertura=1500 congela a abertura nesse instante (em milissegundos)
     const congelado = Number(new URLSearchParams(window.location.search).get("abertura") ?? NaN);
+    const inicio = performance.now();
     let quadro = 0;
     let acabou = false;
+
+    // para onde o símbolo voa: o símbolo do cabeçalho
+    const destino = () => {
+      const alvo = document.getElementById("logo-cabecalho")?.getBoundingClientRect();
+      const meu = s.getBoundingClientRect();
+      if (!alvo || !meu.width) return { dx: 0, dy: -window.innerHeight * 0.4, k: 0.2 };
+      return {
+        dx: alvo.left + alvo.width / 2 - (meu.left + meu.width / 2),
+        dy: alvo.top + alvo.height / 2 - (meu.top + meu.height / 2),
+        k: alvo.width / meu.width,
+      };
+    };
+    let voo: { dx: number; dy: number; k: number } | null = null;
 
     function terminar() {
       if (acabou) return;
@@ -107,32 +80,26 @@ export function Abertura() {
 
     function quadroAnim(agora: number) {
       const t = Number.isFinite(congelado) ? congelado : agora - inicio;
-      // 1. o fio percorre o labirinto até o centro
-      const a = Math.min(1, t / T.desenho);
-      p.style.strokeDashoffset = String(total * (1 - suave(a)));
-      l.textContent = LETRAS[Math.min(LETRAS.length - 1, Math.floor(suave(a) * LETRAS.length))];
-      // 2. no centro, o fio vira um ponto
-      const b = Math.min(1, Math.max(0, (t - T.desenho) / T.pausa));
-      // 3. o fio é puxado de volta e some pelo começo
-      const e = Math.min(1, Math.max(0, (t - T.desenho - T.pausa * 0.6) / T.puxar));
-      if (e > 0) p.style.strokeDashoffset = String(-total * suave(e));
-      tx.style.opacity = String(1 - e);
-      // 4. a tela se abre a partir do centro e o ponto voa para o título
-      const f = Math.min(1, Math.max(0, (t - T.desenho - T.pausa - T.puxar * 0.5) / T.iris));
-      const r = raio * saida(f);
-      c.style.setProperty("--iris", `${r}px`);
-      if (f > 0 && raiz.getAttribute("data-abertura") === "rodando") raiz.setAttribute("data-abertura", "abrindo");
-      const g = saida(f);
-      const px = fim.x + (alvo.x - fim.x) * g, py = fim.y + (alvo.y - fim.y) * g;
-      const escala = b * (1 + 0.35 * Math.sin(Math.PI * b)) * (1 - g) + (tamFinal / 14) * g;
-      pt.style.transform = `translate(${px}px, ${py}px) translate(-50%, -50%) scale(${f > 0 ? escala : b * (1 + 0.35 * Math.sin(Math.PI * b))})`;
-      pt.style.opacity = f > 0.92 ? String(1 - (f - 0.92) / 0.08) : "1";
+      // 1. a linha grossa desenha o símbolo
+      p.style.strokeDashoffset = String(total * (1 - suave(fase(t, 150, T.traco))));
+      // 2. o ponto dourado aparece no centro, com um pequeno salto
+      const b = fase(t, T.ponto, 380);
+      pt.setAttribute("r", String(2.5 * (b < 1 ? saida(b) * (1 + 0.45 * Math.sin(Math.PI * b)) : 1)));
+      // 3. o nome sobe, letra por letra (no CSS); aqui só liga
+      if (t >= T.nome) nm.dataset.visivel = "true";
+      // 4. o símbolo voa para o cabeçalho, e a tela azul se desfaz
+      const e = suave(fase(t, T.saida, T.fim - T.saida));
+      if (e > 0) {
+        if (!voo) voo = destino();
+        if (raiz.getAttribute("data-abertura") === "rodando") raiz.setAttribute("data-abertura", "abrindo");
+        s.style.transform = `translate(${voo.dx * e}px, ${voo.dy * e}px) scale(${1 + (voo.k - 1) * e})`;
+        nm.style.opacity = String(1 - fase(t, T.saida, 350));
+        c.style.opacity = String(1 - fase(t, T.saida + 250, T.fim - T.saida - 250));
+      }
       if (Number.isFinite(congelado)) return;
-      if (f >= 1) return terminar();
+      if (t >= T.fim) return terminar();
       quadro = requestAnimationFrame(quadroAnim);
     }
-    c.style.setProperty("--cx", `${fim.x}px`);
-    c.style.setProperty("--cy", `${fim.y}px`);
     quadro = requestAnimationFrame(quadroAnim);
 
     const tecla = (ev: KeyboardEvent) => { if (["Escape", "Enter", " "].includes(ev.key)) terminar(); };
@@ -143,31 +110,31 @@ export function Abertura() {
   if (estado === "fim") return null;
   return (
     <>
-      <div
-        ref={capa}
-        aria-hidden
-        className="abertura fixed inset-0 z-[100] bg-tinta"
-        style={{
-          WebkitMaskImage: "radial-gradient(circle at var(--cx) var(--cy), transparent var(--iris, 0px), #000 calc(var(--iris, 0px) + 1px))",
-          maskImage: "radial-gradient(circle at var(--cx) var(--cy), transparent var(--iris, 0px), #000 calc(var(--iris, 0px) + 1px))",
-        }}
-      >
-        <svg ref={svg} className="absolute inset-0 h-full w-full">
-          <path ref={traco} fill="none" stroke="var(--color-fio)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <div ref={textos} className="absolute inset-0 text-linho/70">
-          <span className="titulo-suave absolute left-5 top-5 text-sm italic sm:left-10 sm:top-8">μίτος</span>
-          <span ref={letra} className="titulo-suave absolute bottom-5 left-5 text-5xl text-fio sm:bottom-8 sm:left-10 sm:text-7xl">Α</span>
-          <span className="absolute bottom-6 left-20 text-[11px] uppercase tracking-[0.25em] text-linho/40 sm:bottom-10 sm:left-32">do começo ao fim</span>
+      <div ref={capa} aria-hidden className="abertura fundo-azul fixed inset-0 z-[100]" />
+      <div aria-hidden className="abertura pointer-events-none fixed inset-0 z-[101]">
+        <div className="flex h-full flex-col items-center justify-center">
+          <div ref={simbolo} className="h-36 w-36 origin-center text-linho sm:h-44 sm:w-44">
+            <svg viewBox="0 0 32 32" className="h-full w-full overflow-visible">
+              {/* o rastro: o mesmo desenho, bem apagado, como um esboço por baixo */}
+              <path d={TRACO_LOGO} fill="none" stroke="currentColor" strokeOpacity="0.1" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path ref={traco} d={TRACO_LOGO} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ strokeDashoffset: 999 }} />
+              <circle ref={ponto} cx={PONTO_LOGO.x} cy={PONTO_LOGO.y} r="0" fill="var(--color-fio)" />
+            </svg>
+          </div>
+          <div ref={nome} className="nome-abertura mt-8 text-center">
+            <p className="titulo-suave flex justify-center overflow-hidden text-5xl tracking-tight text-linho sm:text-6xl">
+              {[...NOME].map((l, i) => <span key={i} style={{ ["--atraso" as string]: `${i * 70}ms` }}>{l}</span>)}
+            </p>
+            <p className="mt-3 text-xs uppercase tracking-[0.3em] text-linho/60">o sistema que faz o aluno ficar</p>
+          </div>
         </div>
       </div>
-      {/* enquanto o código carrega, um ponto pulsa no centro: a ponta do fio esperando */}
-      {!ativa && <span aria-hidden className="abertura pulsar fixed left-1/2 top-1/2 z-[101] h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fio" />}
-      <span ref={ponto} aria-hidden className="abertura pointer-events-none fixed left-0 top-0 z-[101] h-[14px] w-[14px] rounded-full bg-fio" style={{ transform: "scale(0)" }} />
+      {/* enquanto o código carrega, um ponto pulsa no centro */}
+      {!ativa && <span aria-hidden className="abertura pulsar fixed left-1/2 top-1/2 z-[102] h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fio" />}
       <button
         type="button"
         onClick={() => pular.current()}
-        className="abertura fixed bottom-5 right-5 z-[102] rounded-full border border-linho/20 px-4 py-2 text-xs uppercase tracking-[0.2em] text-linho/60 hover:text-linho sm:bottom-8 sm:right-10"
+        className="abertura fixed bottom-5 right-5 z-[103] rounded-full border border-linho/25 px-4 py-2 text-xs uppercase tracking-[0.2em] text-linho/70 hover:text-linho sm:bottom-8 sm:right-10"
       >
         Pular
       </button>

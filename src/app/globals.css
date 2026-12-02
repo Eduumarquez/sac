@@ -12,27 +12,31 @@
   --color-marca-800: #1e40af;
   --color-marca-900: #1e3a8a;
 
-  /* ---------- identidade nova (por enquanto só na landing) ----------
-     A paleta vem da cerâmica ática (Atenas, séc. VI–V a.C.):
-     - linho: o fundo de papel quente, calmo, feito à mão;
-     - tinta: o verniz negro dos vasos, um preto quente;
-     - fio (argila): o laranja da terracota. É a cor do vínculo: o fio, as ações, o que liga as pessoas.
-     Nos painéis escuros, o laranja sobre o preto lembra a "figura vermelha" dos vasos. */
-  --color-linho: #f4ede3;
-  --color-linho-2: #ebe2d4;
-  --color-linho-3: #dccfbd;
-  --color-tinta: #1b1612;
-  --color-tinta-2: #3a322b;
-  --color-tinta-3: #685e55;
-  --color-tinta-4: #9a8f84;
-  --color-fio: #d4562a;
-  --color-fio-claro: #ec8a5e;
-  --color-fio-escuro: #a43f1c;
+  /* ---------- identidade nova ----------
+     Azul profundo, como uma planta de arquiteto (e como o mar e as cúpulas das ilhas gregas):
+     - azul: o mundo do site, o fundo de tudo;
+     - linho: o papel claro dos cartões e as linhas dos muros;
+     - tinta: o azul-marinho quase preto, do texto sobre o papel;
+     - fio: o dourado do novelo de Ariadne. É a cor do vínculo: o fio e as ações.
+     Dentro dos cartões claros (.cartao-claro), o destaque vira o próprio azul, para ser legível. */
+  --color-azul: #0c3aa8;
+  --color-azul-claro: #6f9bff;
+  --color-azul-fundo: #04102e;
+  --color-linho: #f2f5fc;
+  --color-linho-2: #e3e9f6;
+  --color-linho-3: #cdd7ec;
+  --color-tinta: #06163d;
+  --color-tinta-2: #1a2f66;
+  --color-tinta-3: #4a5d8c;
+  --color-tinta-4: #8796ba;
+  --color-fio: #f2b544;
+  --color-fio-claro: #ffd987;
+  --color-fio-escuro: #b07a14;
 
-  /* estados do aluno: o fio esticado, frouxo ou desfiando (esticado é verde-oliva, a árvore de Atena) */
-  --color-esticado: #56704f;
-  --color-frouxo: #c58e2c;
-  --color-desfiando: #9e2f23;
+  /* estados do aluno: o fio esticado, frouxo ou desfiando */
+  --color-esticado: #2f9e6e;
+  --color-frouxo: #e8833a;
+  --color-desfiando: #d2453a;
 
   --font-titulo: var(--fonte-fraunces), Georgia, "Times New Roman", serif;
   --font-texto: var(--fonte-instrument), ui-sans-serif, system-ui, sans-serif;
@@ -98,12 +102,12 @@ html[data-abertura="rodando"] .surgir { opacity: 0; transform: translateY(14px);
 /* a greca (meandro): usada só como textura, quase invisível */
 .greca {
   /* cada módulo é uma espiral quadrada que nasce da linha de base: o meandro clássico */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M0 22.5H21V1.5H3V18H17V6H8V13.5H12.5' fill='none' stroke='%231b1612' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M0 22.5H21V1.5H3V18H17V6H8V13.5H12.5' fill='none' stroke='%2306163d' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
   background-size: 24px 24px;
 }
 .greca-clara {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M0 22.5H21V1.5H3V18H17V6H8V13.5H12.5' fill='none' stroke='%23d4562a' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M0 22.5H21V1.5H3V18H17V6H8V13.5H12.5' fill='none' stroke='%23f2b544' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
   background-size: 24px 24px;
 }
@@ -144,3 +148,18 @@ html[data-abertura="rodando"] .abertura, html[data-abertura="abrindo"] .abertura
 @keyframes pulsar-halo { 50% { opacity: .05; } }
 .pulsar-halo { animation: pulsar-halo 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pulsar-halo { animation: none; } }
+
+/* nos cartões claros, o destaque é o azul (o dourado não teria contraste no papel) */
+.cartao-claro { --color-fio: #0c3aa8; --color-fio-claro: #6f9bff; --color-fio-escuro: #082a7c; }
+
+/* o fundo azul do site: claro em cima, quase preto embaixo */
+.fundo-azul { background: radial-gradient(ellipse 120% 80% at 50% 0%, #1550d8 0%, #0a2f8f 35%, #061b52 65%, #04102e 100%); }
+
+/* o nome na abertura: cada letra sobe de dentro de uma máscara */
+.nome-abertura p:first-child > span { display: inline-block; transform: translateY(110%); transition: transform .9s cubic-bezier(.16,1,.3,1); transition-delay: var(--atraso, 0ms); }
+.nome-abertura p:last-child { opacity: 0; transition: opacity .8s ease .45s; }
+.nome-abertura[data-visivel="true"] p:first-child > span { transform: none; }
+.nome-abertura[data-visivel="true"] p:last-child { opacity: 1; }
+
+/* o símbolo do cabeçalho só aparece quando o da abertura pousa nele */
+html[data-abertura="rodando"] #logo-cabecalho, html[data-abertura="abrindo"] #logo-cabecalho { opacity: 0; }

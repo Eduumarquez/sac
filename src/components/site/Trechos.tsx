@@ -29,11 +29,11 @@ export function Sala({ sala, titulo, children, proxima, escuro }: { sala: TipoSa
       data-nome={sala.nome}
       className="relative z-10 scroll-mt-0 px-3 pb-[24vh] pt-[42vh] sm:px-6 lg:pt-[34vh]"
     >
-      <div className={`cartao-sala relative rounded-[30px] p-6 shadow-[0_40px_80px_-30px_rgba(0,0,0,.65)] sm:p-10 lg:ml-auto lg:mr-[3vw] lg:w-[min(60vw,880px)] ${escuro ? "border border-linho/10 bg-tinta text-linho" : "bg-linho text-tinta"}`}>
+      <div className={`cartao-sala relative rounded-[30px] p-6 shadow-[0_40px_80px_-30px_rgba(0,0,0,.65)] sm:p-10 lg:ml-auto lg:mr-[3vw] lg:w-[min(60vw,880px)] ${escuro ? "border border-linho/10 bg-tinta text-linho" : "cartao-claro bg-linho text-tinta"}`}>
         <div className="revelar">
           <p className={`flex items-baseline gap-3 text-xs uppercase tracking-[0.22em] ${escuro ? "text-linho/50" : "text-tinta-3"}`}>
             <span className="titulo-suave text-base normal-case tracking-normal text-fio">{sala.numeral}</span>
-            {sala.nome} <span className="normal-case tracking-normal opacity-60">· {sala.volta}ª volta</span>
+            {sala.nome}
           </p>
           <h2 className={`titulo-suave mt-4 max-w-[22ch] text-[2rem] leading-[1.05] sm:text-5xl ${escuro ? "text-linho" : "text-tinta"}`}>{titulo}</h2>
         </div>

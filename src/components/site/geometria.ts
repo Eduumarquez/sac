@@ -1,17 +1,16 @@
-import { comprimentos, gerarLabirinto, paredes } from "@/lib/labirinto";
+import { comprimentos, gerarLabirinto } from "@/lib/labirinto";
 
 /** O labirinto do site, gerado uma vez e compartilhado entre a entrada, o percurso e o mapa. */
 export const LAB = gerarLabirinto(60);
 export const ACUMULADO = comprimentos(LAB.caminho);
-export const PAREDES = paredes(LAB.caminho, LAB.corredor);
 
 /**
- * Altura de rolagem de um corredor, em vh, proporcional ao comprimento do trecho.
+ * Altura de rolagem de um corredor, em vh, proporcional ao comprimento do trecho (3 vh por célula).
  * Os mais longos são comprimidos para a caminhada não cansar.
  */
 export function alturaDoCorredor(de: number, ate: number): number {
-  const voltas = (ate - de) / LAB.u;
-  return Math.round(Math.min(240, Math.max(70, voltas * 2.6)));
+  const celulas = (ate - de) / LAB.u;
+  return Math.round(Math.min(220, Math.max(70, celulas * 3)));
 }
 
 /** Escala e centro para o labirinto inteiro caber na tela. */

@@ -3,10 +3,26 @@
 > Etapa 4. A landing virou um site de apresentação em que o visitante percorre o labirinto.
 > Referência estudada: tubaozkan.com (planta que se ergue em maquete, etiquetas com linha, mini-mapa, "próxima sala").
 
+## Revisão 2: azul, logo e labirinto de verdade
+
+- **Paleta azul:**
+  - fundo azul profundo, como uma planta de arquiteto (e o mar grego);
+  - muros em linhas claras;
+  - o **fio em dourado**, o novelo de ouro de Ariadne.
+  Nos cartões claros, o destaque vira o próprio azul, pela classe `.cartao-claro`.
+- **Logo:** um labirinto quadrado de uma linha só que termina num ponto dourado no centro. Está em `src/components/marca/Logo.tsx`, e também virou o ícone da aba (`src/app/icon.svg`).
+- **Abertura:**
+  1. Tela azul e o símbolo desenhado por uma linha grossa e arredondada.
+  2. O ponto dourado e o nome aparecem.
+  3. O símbolo voa até o cabeçalho.
+- **Labirinto de verdade:** grade de 21×21 com bifurcações e cerca de 50 becos sem saída. O fio conhece o único caminho até o centro. É o labirinto de Dédalo, feito para ninguém sair; só o fio leva de volta.
+- **Desenho do labirinto:** 16 linhas entram pelas bordas da tela, de todas as direções, e desenham os muros de fora para dentro. Só então a planta se ergue em maquete, desenhada em canvas.
+- **Para revisar:** `?abertura=1500` congela a abertura; `?desenho=0.5` congela o desenho do labirinto.
+
 ## O percurso
 
-1. **Abertura:** o fio percorre um labirinto até o centro, Α→Ω, e a tela se abre em íris.
-2. **Entrada:** a planta do labirinto inteiro, reta, se ergue em **maquete**.
+1. **Abertura:** o símbolo desenhado na tela azul, que voa até o cabeçalho.
+2. **Entrada:** as linhas desenham o labirinto, e a planta se ergue em **maquete**.
    - Arrastar gira a maquete, com inércia.
    - A chave **Planta / Maquete** alterna as duas vistas.
    - Etiquetas presas por linhas finas apontam para cada sala.
@@ -22,26 +38,19 @@ O mini-mapa no cabeçalho mostra onde o visitante está e leva a qualquer sala.
 
 ## O labirinto
 
-É o clássico de sete voltas, em versão retangular, gerado em `src/lib/labirinto.ts`.
-- Tem um caminho só, que percorre as voltas na ordem **3, 2, 1, 4, 7, 6, 5** e chega ao centro. Os testes conferem isso.
-- As passagens entre voltas ficam todas embaixo, perto da entrada, como no original.
+Gerado em `src/lib/labirinto.ts`:
+- grade com semente fixa, para sair sempre igual;
+- entre 40 sementes, fica a que dá o caminho mais longo até o centro;
+- o centro é uma sala de 3×3 células;
+- as seis salas ficam espaçadas ao longo do caminho certo.
 
-| Sala | Volta |
-| --- | --- |
-| Β΄ O problema | 3ª |
-| Γ΄ Como percebe | 2ª |
-| Δ΄ A equipe | 1ª |
-| Ε΄ 90 dias | 4ª |
-| ΣΤ΄ O aluno | 7ª |
-| Ζ΄ O resultado | 6ª |
-
-A 5ª volta leva ao centro.
+Os testes conferem que o caminho nunca atravessa um muro e que há muitos becos.
 
 ## Como funciona por dentro
 
-- `src/lib/maquete.ts`: projeção da maquete (giro + inclinação), sem biblioteca 3D. As faces são opacas e ordenadas do fundo para a frente.
+- `src/lib/maquete.ts`: projeção da maquete (giro + inclinação), sem biblioteca 3D. Cada muro vira uma placa, ordenada do fundo para a frente.
 - `src/components/site/Mundo.tsx`: o labirinto fixo no fundo. Lê os trechos da página (`data-trecho`: descida, corredor, sala, centro) e move a câmera e o fio conforme a rolagem.
-- `src/components/site/Entrada.tsx`: a maquete da entrada.
+- `src/components/site/Entrada.tsx`: as linhas que desenham o labirinto e a maquete (canvas).
 - `src/components/site/Trechos.tsx`: os trechos da página. Corredores com altura proporcional ao comprimento do caminho; salas com o cartão.
 - `src/components/site/MiniMapa.tsx`: o mapa do cabeçalho.
 

@@ -46,7 +46,7 @@ export function CheckIn() {
   return (
     <div className="grid items-center gap-2 lg:grid-cols-[minmax(0,300px)_1fr_minmax(0,420px)] lg:gap-0">
       {/* o celular */}
-      <div className="revelar mx-auto w-full max-w-[300px] rounded-[42px] border border-tinta/15 bg-tinta p-2.5 shadow-[0_30px_60px_-30px_rgba(27,22,18,.5)]">
+      <div className="revelar mx-auto w-full max-w-[300px] rounded-[42px] border border-tinta/15 bg-tinta p-2.5 shadow-[0_30px_60px_-30px_rgba(6,22,61,.45)]">
         <div className="rounded-[34px] bg-linho px-5 pb-6 pt-8">
           <p className="text-xs text-tinta-3">Terça-feira</p>
           <p className="titulo-suave mt-1 text-3xl">Oi, Carla</p>

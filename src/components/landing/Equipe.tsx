@@ -59,7 +59,7 @@ export function Equipe() {
             type="button"
             onClick={() => setAtivo(i)}
             onFocus={() => { setAtivo(i); setPausado(true); }}
-            className={`absolute w-[30%] -translate-y-1/2 rounded-2xl border p-4 text-left transition-all duration-500 ${p.x < 50 ? "left-0" : "right-0"} ${i === ativo ? "border-fio/70 bg-[#2a221c]" : "border-linho/10 bg-tinta"}`}
+            className={`absolute w-[30%] -translate-y-1/2 rounded-2xl border p-4 text-left transition-all duration-500 ${p.x < 50 ? "left-0" : "right-0"} ${i === ativo ? "border-fio/70 bg-tinta-2" : "border-linho/10 bg-tinta"}`}
             style={{ top: `${p.y}%` }}
             aria-pressed={i === ativo}
           >

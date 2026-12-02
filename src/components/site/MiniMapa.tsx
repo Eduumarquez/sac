@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { emSvg, pontoNoCaminho } from "@/lib/labirinto";
+import { emSvg, murosEmSvg, pontoNoCaminho } from "@/lib/labirinto";
 import { ACUMULADO, LAB } from "./geometria";
 
 /**
@@ -20,7 +20,11 @@ function Desenho({ l, grande }: { l: number; grande?: boolean }) {
   const salaAtual = [...LAB.salas].reverse().find((s) => l >= s.comprimento - 1);
   return (
     <svg viewBox={caixa} className="h-full w-full" aria-hidden>
-      <path d={d} fill="none" stroke="currentColor" strokeOpacity={grande ? 0.3 : 0.75} strokeWidth={grande ? LAB.corredor * 0.4 : 14} strokeLinejoin="round" />
+      {grande ? (
+        <path d={murosEmSvg(LAB.muros)} fill="none" stroke="currentColor" strokeOpacity={0.45} strokeWidth={5} strokeLinecap="square" />
+      ) : (
+        <path d={d} fill="none" stroke="currentColor" strokeOpacity={0.75} strokeWidth={14} strokeLinejoin="round" />
+      )}
       <path d={d} fill="none" stroke="var(--color-fio)" strokeWidth={grande ? 10 : 30} strokeLinecap="round" strokeLinejoin="round" style={{ strokeDasharray: `${l} ${total + 10}` }} />
       {LAB.salas.map((s) => (
         <circle key={s.id} cx={s.ponto.x} cy={s.ponto.y} r={grande ? 26 : 42} fill={salaAtual?.id === s.id ? "var(--color-fio)" : "var(--color-tinta)"} stroke="currentColor" strokeWidth={grande ? 4 : 10} />
@@ -70,7 +74,7 @@ export function MiniMapa() {
 
       {aberto && (
         <div role="dialog" aria-modal="true" aria-label="Mapa do labirinto" className="animar-entrada fixed inset-0 z-[80] flex items-center justify-center bg-tinta/80 p-5 backdrop-blur-sm" onClick={() => setAberto(false)}>
-          <div className="relative w-full max-w-md rounded-[28px] border border-linho/10 bg-tinta p-6 text-linho" onClick={(e) => e.stopPropagation()}>
+          <div className="relative w-full max-w-md rounded-[28px] border border-linho/15 bg-tinta p-6 text-linho" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <p className="titulo-suave text-2xl">O mapa</p>
               <button type="button" onClick={() => setAberto(false)} aria-label="Fechar o mapa" className="rounded-full p-2 text-linho/60 hover:text-linho"><X size={18} /></button>

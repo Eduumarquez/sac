@@ -1,7 +1,7 @@
 /**
  * A maquete: o labirinto visto em projeção, com paredes que sobem do chão.
  *
- * Sem biblioteca 3D. Cada trecho de parede vira uma face retangular (do chão até a altura),
+ * Sem biblioteca 3D. Cada muro vira uma face retangular (do chão até a altura),
  * projetada com um giro em torno do eixo vertical e uma inclinação da câmera.
  * Inclinação de 90° é a planta, vista de cima, e as paredes somem; perto de 35° é a maquete.
  * As faces são desenhadas da mais distante para a mais próxima, opacas, como num desenho de arquiteto.
@@ -31,23 +31,19 @@ export function projetar(p: Ponto, z: number, v: Vista): { x: number; y: number;
   };
 }
 
-export type Face = { d: string; fundo: number };
+export type Face = { pontos: { x: number; y: number }[]; fundo: number };
 
-/** As faces das paredes, já projetadas e ordenadas do fundo para a frente. */
-export function facesDasParedes(paredes: Ponto[][], v: Vista): Face[] {
-  const faces: Face[] = [];
-  const f = (n: number) => n.toFixed(1);
-  for (const linha of paredes) {
-    for (let i = 1; i < linha.length; i++) {
-      const a = linha[i - 1], b = linha[i];
-      const a0 = projetar(a, 0, v), b0 = projetar(b, 0, v);
-      const a1 = projetar(a, v.altura, v), b1 = projetar(b, v.altura, v);
-      faces.push({
-        d: `M${f(a0.x)},${f(a0.y)}L${f(b0.x)},${f(b0.y)}L${f(b1.x)},${f(b1.y)}L${f(a1.x)},${f(a1.y)}Z`,
-        fundo: (a0.fundo + b0.fundo) / 2,
-      });
-    }
-  }
+/**
+ * As faces dos muros, já projetadas e ordenadas do fundo para a frente.
+ * Cada muro é uma placa fina: do chão até a altura, ao longo do segmento.
+ */
+export function facesDosMuros(muros: [Ponto, Ponto][], v: Vista): Face[] {
+  const faces: Face[] = muros.map(([a, b]) => {
+    const a0 = projetar(a, 0, v), b0 = projetar(b, 0, v);
+    const a1 = projetar(a, v.altura, v), b1 = projetar(b, v.altura, v);
+    // a profundidade é a do meio da placa (por isso vale cortar os muros longos em pedaços antes)
+    return { pontos: [a0, b0, b1, a1], fundo: (a0.fundo + b0.fundo) / 2 };
+  });
   return faces.sort((x, y) => x.fundo - y.fundo);
 }
 

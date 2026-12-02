@@ -34,9 +34,9 @@ export function Recados() {
     if (!w.__mitos) {
       w.__mitos = true;
       console.log(
-        "%cμίτος%c\n\nO fio que Ariadne deu a Teseu.\nO labirinto de Creta tem um caminho só: não dá para errar, só dá para parar.\nQuem segue o fio sempre encontra a saída.",
-        "font: 600 32px Georgia, serif; color: #d4562a",
-        "font: 13px/1.6 Georgia, serif; color: #685e55",
+        "%cμίτος%c\n\nO fio que Ariadne deu a Teseu.\nDédalo fez o labirinto para ninguém sair.\nAriadne deu o fio. Quem segue o fio sempre encontra a saída.",
+        "font: 600 32px Georgia, serif; color: #f2b544",
+        "font: 13px/1.6 Georgia, serif; color: #4a5d8c",
       );
     }
     return () => { document.removeEventListener("visibilitychange", aoMudar); document.title = original; };

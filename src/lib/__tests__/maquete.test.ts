@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { facesDasParedes, projetar } from "../maquete";
+import { facesDosMuros, projetar } from "../maquete";
 
 const planta = { giro: 0, inclinacao: Math.PI / 2, altura: 50 };
 
@@ -22,7 +22,7 @@ describe("maquete", () => {
   });
 
   it("desenha primeiro as faces do fundo", () => {
-    const faces = facesDasParedes([[{ x: 0, y: 100 }, { x: 10, y: 100 }], [{ x: 0, y: -100 }, { x: 10, y: -100 }]], { giro: 0, inclinacao: 0.6, altura: 20 });
+    const faces = facesDosMuros([[{ x: 0, y: 100 }, { x: 10, y: 100 }], [{ x: 0, y: -100 }, { x: 10, y: -100 }]], { giro: 0, inclinacao: 0.6, altura: 20 });
     expect(faces[0].fundo).toBeLessThan(faces[1].fundo);
   });
 });
