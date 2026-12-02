@@ -78,7 +78,50 @@ export function sessoesDoUsuario(
   return sessoes;
 }
 
-export type ResultadoLoginSupabase = { sessoes: Sessao[] } | { erro: string };
+export type ResultadoLoginSupabase =
+  | { sessoes: Sessao[] }
+  | { semPerfil: true; email: string; nome: string }
+  | { erro: string };
+
+type ClienteSupabase = ReturnType<typeof criarClienteNavegador>;
+type UsuarioAuth = { id: string; email?: string | null; app_metadata?: Record<string, unknown>; user_metadata?: Record<string, unknown> };
+
+const nomeDoUsuario = (usuario: UsuarioAuth, padrao: string) =>
+  typeof usuario.user_metadata?.full_name === "string" && usuario.user_metadata.full_name.trim()
+    ? usuario.user_metadata.full_name.trim()
+    : padrao;
+
+/** Liga a conta às matrículas e convites do mesmo e-mail e devolve os perfis dela. */
+export async function carregarSessoes(supabase: ClienteSupabase, usuario: UsuarioAuth): Promise<Sessao[] | { erro: string }> {
+  const vinculo = await supabase.rpc("vincular_minha_conta");
+  if (vinculo.error) return { erro: "Não foi possível verificar seus acessos. Tente novamente em instantes." };
+
+  const [equipe, alunos] = await Promise.all([
+    supabase
+      .from("equipe")
+      .select("id, academia_id, nome, papel, papeis, academias(nome)")
+      .eq("usuario_id", usuario.id),
+    supabase
+      .from("alunos")
+      .select("id, academia_id, nome, status, academias(nome)")
+      .eq("usuario_id", usuario.id),
+  ]);
+  if (equipe.error || alunos.error) return { erro: "Não foi possível carregar seus perfis. Tente novamente em instantes." };
+
+  const sessaoAdmin: Sessao | undefined = usuario.app_metadata?.role === "platform_admin"
+    ? { papel: "admin", id: usuario.id, nome: nomeDoUsuario(usuario, "Administrador") }
+    : undefined;
+  return sessoesDoUsuario(
+    (equipe.data ?? []) as MembroAutenticado[],
+    (alunos.data ?? []) as AlunoAutenticado[],
+    sessaoAdmin,
+  );
+}
+
+function mensagemErroLogin(mensagem: string): string {
+  if (/email not confirmed/i.test(mensagem)) return "Confirme seu e-mail pelo link que enviamos antes de entrar.";
+  return "E-mail ou senha inválidos.";
+}
 
 export async function entrarComSupabase(email: string, senha: string): Promise<ResultadoLoginSupabase> {
   if (!supabaseConfigurado()) return { erro: "O acesso integrado ainda não está configurado." };
@@ -88,50 +131,55 @@ export async function entrarComSupabase(email: string, senha: string): Promise<R
     email: email.trim().toLowerCase(),
     password: senha,
   });
-  if (erroAutenticacao || !autenticacao.user) return { erro: "E-mail ou senha inválidos." };
+  if (erroAutenticacao || !autenticacao.user) return { erro: mensagemErroLogin(erroAutenticacao?.message ?? "") };
 
-  const [equipe, alunos] = await Promise.all([
-    supabase
-      .from("equipe")
-      .select("id, academia_id, nome, papel, papeis, academias(nome)")
-      .eq("usuario_id", autenticacao.user.id),
-    supabase
-      .from("alunos")
-      .select("id, academia_id, nome, status, academias(nome)")
-      .eq("usuario_id", autenticacao.user.id),
-  ]);
-
-  if (equipe.error || alunos.error) {
-    const { error: erroSaida } = await supabase.auth.signOut();
-    return {
-      erro: erroSaida
-        ? "Não foi possível validar o acesso nem encerrar a sessão. Feche esta página e tente novamente."
-        : "Não foi possível carregar seus perfis. Confirme se as migrações do Supabase foram aplicadas.",
-    };
+  const resultado = await carregarSessoes(supabase, autenticacao.user);
+  if ("erro" in resultado) {
+    await supabase.auth.signOut();
+    return resultado;
   }
+  if (resultado.length) return { sessoes: resultado };
+  // Conta sem perfil: continua logada para poder criar a própria academia.
+  return { semPerfil: true, email: autenticacao.user.email ?? email, nome: nomeDoUsuario(autenticacao.user, "") };
+}
 
-  const sessaoAdmin: Sessao | undefined = autenticacao.user.app_metadata?.role === "platform_admin"
-    ? {
-        papel: "admin",
-        id: autenticacao.user.id,
-        nome: typeof autenticacao.user.user_metadata?.full_name === "string"
-          ? autenticacao.user.user_metadata.full_name.trim() || "Administrador"
-          : "Administrador",
-      }
-    : undefined;
-  const sessoes = sessoesDoUsuario(
-    (equipe.data ?? []) as MembroAutenticado[],
-    (alunos.data ?? []) as AlunoAutenticado[],
-    sessaoAdmin,
-  );
-  if (sessoes.length) return { sessoes };
+export type ResultadoCadastro = { confirmarEmail: true } | { erro: string };
 
-  const { error: erroSaida } = await supabase.auth.signOut();
-  return {
-    erro: erroSaida
-      ? "Sua conta ainda não tem um perfil autorizado e não foi possível encerrar a sessão. Feche esta página e tente novamente."
-      : "Sua conta ainda não tem um perfil autorizado pela academia.",
-  };
+export function enderecoDeRetorno(origem: string, basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? ""): string {
+  return `${origem}${basePath}/entrar/?confirmado=1`;
+}
+
+export async function cadastrarComSupabase(nome: string, email: string, senha: string): Promise<ResultadoCadastro> {
+  if (!supabaseConfigurado()) return { erro: "O cadastro ainda não está disponível neste site." };
+  const supabase = criarClienteNavegador();
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim().toLowerCase(),
+    password: senha,
+    options: {
+      data: { full_name: nome.trim() },
+      emailRedirectTo: enderecoDeRetorno(window.location.origin),
+    },
+  });
+  if (error) {
+    if (/password/i.test(error.message)) return { erro: "Senha fraca. Use pelo menos 8 caracteres, misturando letras e números." };
+    if (/rate limit/i.test(error.message)) return { erro: "Muitas tentativas. Espere alguns minutos e tente de novo." };
+    return { erro: "Não foi possível criar a conta. Confira o e-mail e tente novamente." };
+  }
+  // Se o e-mail já tinha conta, o Supabase não revela: a pessoa recebe o aviso por e-mail.
+  if (data.session) await supabase.auth.signOut();
+  return { confirmarEmail: true };
+}
+
+export async function criarAcademia(nome: string, responsavel: string, cnpj: string): Promise<{ sessao: Sessao } | { erro: string }> {
+  const supabase = criarClienteNavegador();
+  const { data: usuario } = await supabase.auth.getUser();
+  if (!usuario.user) return { erro: "Sua sessão expirou. Entre de novo para criar a academia." };
+  const criada = await supabase.rpc("criar_academia", { p_nome: nome, p_nome_responsavel: responsavel, p_cnpj: cnpj || null });
+  if (criada.error) return { erro: criada.error.message || "Não foi possível criar a academia." };
+  const sessoes = await carregarSessoes(supabase, usuario.user);
+  if ("erro" in sessoes) return sessoes;
+  const dono = sessoes.find((s) => s.papel === "dono" && s.academiaId === criada.data);
+  return dono ? { sessao: dono } : { erro: "A academia foi criada, mas não consegui abrir o painel. Entre de novo." };
 }
 
 export async function sairDoSupabase(): Promise<string | null> {

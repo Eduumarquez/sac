@@ -28,7 +28,7 @@ export const NOME_PAPEL: Record<PapelSessao, string> = {
 };
 
 /** Páginas abertas para quem não entrou. */
-export const PUBLICAS = ["/", "/entrar/", "/matricula/"];
+export const PUBLICAS = ["/", "/entrar/", "/cadastro/", "/criar-academia/", "/matricula/"];
 
 export function podeAbrir(s: Sessao | null, caminho: string): boolean {
   const c = caminho.endsWith("/") ? caminho : caminho + "/";

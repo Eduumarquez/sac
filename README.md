@@ -67,7 +67,16 @@ Tabelas principais: `academias`, `equipe`, `planos`, `alunos`, `checkins`, `cobr
 
 O painel `/admin` exige `app_metadata.role = "platform_admin"` no Supabase Auth. Atribua essa permissão somente por uma operação administrativa confiável; não use `user_metadata`, uma allowlist de e-mails no frontend ou a chave `service_role` no navegador. A migração `0007_admin_access_controls.sql` adiciona o bloqueio manual de academias e alunos e as políticas RLS correspondentes.
 
-As migrações `0005` a `0008` seguem a cobertura `0004` já presente na `main`. Ainda precisam ser aplicadas no projeto Supabase de produção (`sac`), com o ok do Eduardo, antes de os painéis administrativos funcionarem. Convites e criação de contas pela interface não estão implementados.
+As migrações `0001` a `0009` estão aplicadas no projeto Supabase de produção (`sac`).
+
+O painel `/admin` mostra as academias como clientes do SAC: assinantes, faturamento mensal (MRR), churn, LTV, CAC (a partir dos gastos de aquisição lançados no próprio painel) e contas criadas por mês. A mensalidade de cada academia é preenchida ali.
+
+### Contas e acessos
+
+- **Cadastro** (`/cadastro`): qualquer pessoa cria conta com e-mail e senha e confirma o e-mail.
+- **Aluno**: a cada login, `vincular_minha_conta()` liga a conta às matrículas com o mesmo e-mail (só com e-mail confirmado). Não há convite: estar matriculado basta.
+- **Dono**: sem perfil, a tela de entrar oferece `/criar-academia`, que chama `criar_academia()` e faz da pessoa a dona.
+- **Equipe**: o dono convida em `/painel/equipe` (`convidar_equipe()`); quem aceita entra com a função escolhida ao fazer login com aquele e-mail.
 
 O painel `/admin/videos` permite cadastrar vídeos de execução para os exercícios da biblioteca. A migração `0008_videos_exercicios.sql` cria a tabela e o bucket público de mídia; somente `platform_admin` pode enviar ou remover arquivos. Os vídeos aceitos são MP4/WebM, de 5 a 15 segundos e até 10 MB. O app não abre mais buscas externas no YouTube; o painel lista os exercícios pendentes e exporta essa lista em CSV. O navegador mantém até 12 vídeos em cache local para treinos com sinal fraco.
 

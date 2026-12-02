@@ -1,81 +1,112 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Building2, CircleDollarSign, GraduationCap, ShieldCheck, UserRoundCheck, UserRoundX, Video } from "lucide-react";
-import { Botao, CabecalhoPagina, Carregando, Cartao, Confirmacao, Etiqueta, Indicador } from "@/components/ui";
+import { Building2, CircleDollarSign, Megaphone, Repeat, TrendingDown, UserPlus, Users, Video } from "lucide-react";
+import { Botao, CabecalhoPagina, Campo, Carregando, Cartao, Confirmacao, Etiqueta, Indicador, avisar, estiloInput } from "@/components/ui";
 import { formatarDinheiro } from "@/lib/datas";
+import { calcularMetricas, mesDe, reaisParaCentavos } from "@/lib/metricas-plataforma";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 
-type AcademiaAdmin = { id: string; nome: string; ativo: boolean; criado_em: string };
-type AlunoAdmin = {
+type AcademiaAdmin = {
   id: string;
-  academia_id: string;
   nome: string;
-  status: string;
-  matriculado_em: string;
-  cancelado_em: string | null;
-  acesso_liberado: boolean;
+  ativo: boolean;
+  criado_em: string;
+  cancelada_em: string | null;
+  valor_assinatura_centavos: number;
 };
-type CobrancaAdmin = { aluno_id: string; valor_centavos: number; status: string };
-type DadosAdmin = { academias: AcademiaAdmin[]; alunos: AlunoAdmin[]; cobrancas: CobrancaAdmin[] };
-type AcaoAcesso = { tipo: "academia" | "aluno"; id: string; nome: string; liberar: boolean };
+type DonoAdmin = { academia_id: string; nome: string; papel: string; papeis: string[] | null };
+type GastoAdmin = { id: string; mes: string; canal: string; valor_centavos: number };
+type ContasMes = { mes: string; contas: number; confirmadas: number };
+type DadosAdmin = {
+  academias: AcademiaAdmin[];
+  donos: DonoAdmin[];
+  alunosPorAcademia: Map<string, number>;
+  gastos: GastoAdmin[];
+  contas: ContasMes[];
+};
+type Acao =
+  | { tipo: "bloqueio"; academia: AcademiaAdmin }
+  | { tipo: "cancelamento"; academia: AcademiaAdmin };
 
 async function carregarDados(): Promise<DadosAdmin> {
   const supabase = criarClienteNavegador();
-  const [academias, alunos, cobrancas] = await Promise.all([
-    supabase.from("academias").select("id,nome,ativo,criado_em").order("nome"),
-    supabase.from("alunos").select("id,academia_id,nome,status,matriculado_em,cancelado_em,acesso_liberado").order("nome"),
-    supabase.from("cobrancas").select("aluno_id,valor_centavos,status"),
+  const [academias, equipe, alunos, gastos, contas] = await Promise.all([
+    supabase.from("academias").select("id,nome,ativo,criado_em,cancelada_em,valor_assinatura_centavos").order("criado_em", { ascending: false }),
+    supabase.from("equipe").select("academia_id,nome,papel,papeis"),
+    supabase.from("alunos").select("academia_id").neq("status", "cancelado"),
+    supabase.from("gastos_aquisicao").select("id,mes,canal,valor_centavos").order("mes", { ascending: false }),
+    supabase.rpc("admin_contas_por_mes"),
   ]);
-  const erro = academias.error ?? alunos.error ?? cobrancas.error;
-  if (erro) throw new Error("Não foi possível carregar os dados administrativos. Verifique as migrações e as permissões do Supabase.");
+  const erro = academias.error ?? equipe.error ?? alunos.error ?? gastos.error ?? contas.error;
+  if (erro) throw new Error("Não foi possível carregar os dados da plataforma. Confirme que sua conta é admin.");
+  const alunosPorAcademia = new Map<string, number>();
+  for (const a of (alunos.data ?? []) as { academia_id: string }[]) {
+    alunosPorAcademia.set(a.academia_id, (alunosPorAcademia.get(a.academia_id) ?? 0) + 1);
+  }
   return {
     academias: (academias.data ?? []) as AcademiaAdmin[],
-    alunos: (alunos.data ?? []) as AlunoAdmin[],
-    cobrancas: (cobrancas.data ?? []) as CobrancaAdmin[],
+    donos: ((equipe.data ?? []) as DonoAdmin[]).filter((m) => m.papel === "dono" || m.papeis?.includes("dono")),
+    alunosPorAcademia,
+    gastos: (gastos.data ?? []) as GastoAdmin[],
+    contas: ((contas.data ?? []) as ContasMes[]).map((c) => ({ ...c, contas: Number(c.contas), confirmadas: Number(c.confirmadas) })),
   };
 }
+
+const porcentagem = (v: number | null) => v === null ? "—" : `${(v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+const dinheiroOuTraco = (v: number | null) => v === null ? "—" : formatarDinheiro(v);
+const nomeDoMes = (iso: string) => new Date(`${iso.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString("pt-BR", { month: "short", year: "numeric" });
 
 export default function AdminPlataforma() {
   const [dados, setDados] = useState<DadosAdmin | null>(null);
   const [erro, setErro] = useState("");
-  const [alterando, setAlterando] = useState("");
-  const [acaoPendente, setAcaoPendente] = useState<AcaoAcesso | null>(null);
+  const [acao, setAcao] = useState<Acao | null>(null);
+  const [precos, setPrecos] = useState<Record<string, string>>({});
+  const [gasto, setGasto] = useState({ mes: mesDe(new Date()), canal: "", valor: "" });
 
-  useEffect(() => {
-    let ativo = true;
-    carregarDados()
-      .then((resultado) => { if (ativo) setDados(resultado); })
-      .catch((falha: unknown) => {
-        if (ativo) setErro(falha instanceof Error ? falha.message : "Falha inesperada ao carregar o painel.");
-      });
-    return () => { ativo = false; };
-  }, []);
-
-  async function mudarAcesso(tipo: "academia" | "aluno", id: string, liberar: boolean) {
-    const chave = `${tipo}:${id}`;
-    setAlterando(chave);
-    setErro("");
+  const recarregar = useCallback(async () => {
     try {
-      const supabase = criarClienteNavegador();
-      const resultado = tipo === "academia"
-        ? await supabase.from("academias").update({ ativo: liberar }).eq("id", id).select("id").single()
-        : await supabase.from("alunos").update({ acesso_liberado: liberar }).eq("id", id).select("id").single();
-      if (resultado.error) throw resultado.error;
-      setDados((atual) => atual && (tipo === "academia"
-        ? { ...atual, academias: atual.academias.map((academia) => academia.id === id ? { ...academia, ativo: liberar } : academia) }
-        : { ...atual, alunos: atual.alunos.map((aluno) => aluno.id === id ? { ...aluno, acesso_liberado: liberar } : aluno) }));
-      try {
-        setDados(await carregarDados());
-      } catch {
-        setErro("O acesso foi atualizado, mas não consegui recarregar os indicadores. Atualize a página.");
-      }
+      setDados(await carregarDados());
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : "Não foi possível atualizar o acesso. Tente novamente.");
-    } finally {
-      setAlterando("");
+      setErro(falha instanceof Error ? falha.message : "Falha inesperada ao carregar o painel.");
     }
+  }, []);
+  useEffect(() => { void recarregar(); }, [recarregar]);
+
+  async function atualizarAcademia(id: string, mudanca: Partial<AcademiaAdmin>, aviso: string) {
+    setErro("");
+    const { error } = await criarClienteNavegador().from("academias").update(mudanca).eq("id", id).select("id").single();
+    if (error) { setErro("Não foi possível salvar. Tente novamente."); return; }
+    avisar(aviso);
+    void recarregar();
+  }
+
+  async function salvarPreco(academia: AcademiaAdmin) {
+    const centavos = reaisParaCentavos(precos[academia.id] ?? "");
+    if (centavos === null) { setErro("Valor inválido. Use, por exemplo, 199,90."); return; }
+    await atualizarAcademia(academia.id, { valor_assinatura_centavos: centavos }, "Mensalidade salva");
+    setPrecos((p) => Object.fromEntries(Object.entries(p).filter(([id]) => id !== academia.id)));
+  }
+
+  async function lancarGasto(e: React.FormEvent) {
+    e.preventDefault();
+    setErro("");
+    const centavos = reaisParaCentavos(gasto.valor);
+    if (!/^\d{4}-\d{2}$/.test(gasto.mes)) return setErro("Escolha o mês do gasto.");
+    if (!gasto.canal.trim()) return setErro("Informe o canal (ex.: Instagram, indicação).");
+    if (centavos === null) return setErro("Valor do gasto inválido.");
+    const { error } = await criarClienteNavegador().from("gastos_aquisicao").insert({ mes: `${gasto.mes}-01`, canal: gasto.canal.trim(), valor_centavos: centavos });
+    if (error) { setErro("Não foi possível lançar o gasto."); return; }
+    avisar("Gasto lançado");
+    setGasto((g) => ({ ...g, canal: "", valor: "" }));
+    void recarregar();
+  }
+
+  async function apagarGasto(id: string) {
+    const { error } = await criarClienteNavegador().from("gastos_aquisicao").delete().eq("id", id);
+    if (error) { setErro("Não foi possível apagar o gasto."); return; }
+    void recarregar();
   }
 
   if (erro && !dados) {
@@ -83,109 +114,131 @@ export default function AdminPlataforma() {
   }
   if (!dados) return <Carregando />;
 
-  const agora = new Date();
-  const mesAtual = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}`;
-  const alunosNovos = dados.alunos.filter((aluno) => aluno.matriculado_em.startsWith(mesAtual)).length;
-  const academiasNovas = dados.academias.filter((academia) => academia.criado_em.startsWith(mesAtual)).length;
-  const cobrancasPagas = dados.cobrancas.filter((cobranca) => cobranca.status === "pago");
-  const faturamento = cobrancasPagas.reduce((total, cobranca) => total + cobranca.valor_centavos, 0);
-  const alunosPagantes = new Set(cobrancasPagas.map((cobranca) => cobranca.aluno_id));
-  const ltvRegistrado = alunosPagantes.size ? faturamento / alunosPagantes.size : 0;
-  const canceladosNoMes = dados.alunos.filter((aluno) => aluno.cancelado_em?.startsWith(mesAtual)).length;
-  const coorteInicial = dados.alunos.filter((aluno) =>
-    aluno.matriculado_em < `${mesAtual}-01` &&
-    (!aluno.cancelado_em || aluno.cancelado_em >= `${mesAtual}-01`),
-  ).length;
-  const churn = coorteInicial ? (canceladosNoMes / coorteInicial) * 100 : 0;
-  const academiaPorId = new Map(dados.academias.map((academia) => [academia.id, academia.nome]));
+  const m = calcularMetricas(dados.academias, dados.gastos);
+  const donoPorAcademia = new Map(dados.donos.map((d) => [d.academia_id, d.nome]));
+  const totalAlunos = [...dados.alunosPorAcademia.values()].reduce((s, n) => s + n, 0);
+  const totalContas = dados.contas.reduce((s, c) => s + c.contas, 0);
+  const contasMes = dados.contas.find((c) => c.mes.slice(0, 7) === mesDe(new Date()))?.contas ?? 0;
+  const semPreco = dados.academias.some((a) => !a.cancelada_em && !a.valor_assinatura_centavos);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <CabecalhoPagina
-        titulo="Administração da plataforma"
-        subtitulo="Acessos e indicadores registrados no SAC"
-      />
+      <CabecalhoPagina titulo="Administração do SAC" subtitulo="As academias são os clientes da plataforma" />
       <Link href="/admin/videos/" className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-marca-200 bg-marca-50 px-4 text-sm font-semibold text-marca-800 hover:bg-marca-100">
         <Video size={17} /> Gerenciar vídeos dos exercícios
       </Link>
       {erro && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{erro}</p>}
 
-      <section aria-label="Indicadores da plataforma" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Indicador rotulo="Academias ativas" valor={dados.academias.filter((academia) => academia.ativo).length} detalhe={`de ${dados.academias.length} cadastradas`} icone={<Building2 size={18} />} />
-        <Indicador rotulo="Novos cadastros no mês" valor={alunosNovos + academiasNovas} detalhe={`${academiasNovas} academia(s) · ${alunosNovos} aluno(s)`} icone={<GraduationCap size={18} />} />
-        <Indicador rotulo="Faturamento registrado" valor={formatarDinheiro(faturamento)} detalhe="Soma de cobranças marcadas como pagas" icone={<CircleDollarSign size={18} />} />
-        <Indicador rotulo="Churn de alunos no mês" valor={`${churn.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`} detalhe={`${canceladosNoMes} cancelamento(s) na coorte do mês`} icone={<UserRoundX size={18} />} />
+      <section aria-label="Indicadores do negócio" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Indicador rotulo="Assinantes" valor={m.assinantes} detalhe={`+${m.novasNoMes} academia(s) no mês`} icone={<Building2 size={18} />} />
+        <Indicador rotulo="Faturamento mensal (MRR)" valor={formatarDinheiro(m.mrrCentavos)} detalhe={`Ticket médio ${formatarDinheiro(m.ticketMedioCentavos)}`} icone={<CircleDollarSign size={18} />} />
+        <Indicador rotulo="Churn no mês" valor={porcentagem(m.churnMes)} detalhe={`${m.canceladasNoMes} cancelamento(s) de ${m.baseInicioMes} no início do mês`} icone={<TrendingDown size={18} />} destaque={m.canceladasNoMes ? "vermelho" : undefined} />
+        <Indicador rotulo="LTV" valor={dinheiroOuTraco(m.ltvCentavos)} detalhe="Ticket médio ÷ churn mensal" icone={<Repeat size={18} />} />
+        <Indicador rotulo="CAC no mês" valor={dinheiroOuTraco(m.cacCentavos)} detalhe={`${formatarDinheiro(m.gastoAquisicaoMesCentavos)} gastos ÷ ${m.novasNoMes} nova(s)`} icone={<Megaphone size={18} />} />
+        <Indicador rotulo="Contas criadas" valor={totalContas} detalhe={`${contasMes} neste mês`} icone={<UserPlus size={18} />} />
+        <Indicador rotulo="Alunos nas academias" valor={totalAlunos} detalhe="Matrículas não canceladas" icone={<Users size={18} />} />
+        <Indicador rotulo="Faturamento anual (ARR)" valor={formatarDinheiro(m.mrrCentavos * 12)} detalhe="MRR × 12" icone={<CircleDollarSign size={18} />} />
       </section>
 
-      <p className="my-4 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-        O LTV abaixo é uma estimativa por aluno com base nas cobranças registradas. Ainda não há assinatura nem confirmação de pagamentos por gateway.
-      </p>
-      <div className="mb-6">
-        <Indicador rotulo="LTV registrado por aluno pagante" valor={formatarDinheiro(ltvRegistrado)} detalhe={`${alunosPagantes.size} aluno(s) com ao menos uma cobrança paga registrada`} icone={<CircleDollarSign size={18} />} />
-      </div>
+      {semPreco && (
+        <p className="my-4 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
+          Há academias sem mensalidade definida. Enquanto o preço não for preenchido, faturamento, ticket médio e LTV ficam zerados ou vazios.
+        </p>
+      )}
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Cartao titulo="Academias" icone={<Building2 size={18} />}>
-          {!dados.academias.length ? <p className="text-sm text-zinc-500">Nenhuma academia cadastrada.</p> : (
+      <div className="mt-6 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <Cartao titulo="Academias assinantes" icone={<Building2 size={18} />}>
+          {!dados.academias.length ? <p className="text-sm text-zinc-500">Nenhuma academia ainda.</p> : (
             <ul className="divide-y divide-zinc-100">
-              {dados.academias.map((academia) => (
-                <li key={academia.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-zinc-900">{academia.nome}</p>
-                    <p className="mt-1 text-xs text-zinc-500">{new Date(academia.criado_em).toLocaleDateString("pt-BR")}</p>
+              {dados.academias.map((a) => (
+                <li key={a.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-900">{a.nome}</p>
+                    {a.cancelada_em ? <Etiqueta cor="zinc">Cancelada</Etiqueta> : <Etiqueta cor={a.ativo ? "verde" : "vermelho"}>{a.ativo ? "Ativa" : "Bloqueada"}</Etiqueta>}
                   </div>
-                  <Etiqueta cor={academia.ativo ? "verde" : "vermelho"}>{academia.ativo ? "Liberada" : "Bloqueada"}</Etiqueta>
-                  <Botao
-                    tamanho="sm"
-                    variante={academia.ativo ? "perigo" : "secundario"}
-                    disabled={alterando === `academia:${academia.id}`}
-                    onClick={() => setAcaoPendente({ tipo: "academia", id: academia.id, nome: academia.nome, liberar: !academia.ativo })}
-                  >
-                    {academia.ativo ? "Bloquear" : "Liberar"}
-                  </Botao>
+                  <p className="text-xs text-zinc-500">
+                    Dono: {donoPorAcademia.get(a.id) ?? "—"} · {dados.alunosPorAcademia.get(a.id) ?? 0} aluno(s) · desde {new Date(a.criado_em).toLocaleDateString("pt-BR")}
+                    {a.cancelada_em && ` · cancelou em ${new Date(a.cancelada_em).toLocaleDateString("pt-BR")}`}
+                  </p>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="flex items-center gap-2 text-xs text-zinc-600">
+                      Mensalidade R$
+                      <input
+                        inputMode="decimal"
+                        aria-label={`Mensalidade de ${a.nome}`}
+                        className={`${estiloInput} h-9 w-28`}
+                        value={precos[a.id] ?? (a.valor_assinatura_centavos / 100).toFixed(2).replace(".", ",")}
+                        onChange={(e) => setPrecos((p) => ({ ...p, [a.id]: e.target.value }))}
+                      />
+                    </label>
+                    {precos[a.id] !== undefined && <Botao tamanho="sm" onClick={() => void salvarPreco(a)}>Salvar</Botao>}
+                    <span className="flex-1" />
+                    {!a.cancelada_em && (
+                      <Botao tamanho="sm" variante={a.ativo ? "perigo" : "secundario"} onClick={() => setAcao({ tipo: "bloqueio", academia: a })}>{a.ativo ? "Bloquear" : "Liberar"}</Botao>
+                    )}
+                    <Botao tamanho="sm" variante="secundario" onClick={() => setAcao({ tipo: "cancelamento", academia: a })}>{a.cancelada_em ? "Reativar assinatura" : "Marcar cancelamento"}</Botao>
+                  </div>
                 </li>
               ))}
             </ul>
           )}
         </Cartao>
 
-        <Cartao titulo="Acesso dos alunos" icone={<ShieldCheck size={18} />}>
-          {!dados.alunos.length ? <p className="text-sm text-zinc-500">Nenhum aluno cadastrado.</p> : (
-            <ul className="max-h-[34rem] divide-y divide-zinc-100 overflow-y-auto">
-              {dados.alunos.map((aluno) => (
-                <li key={aluno.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-zinc-900">{aluno.nome}</p>
-                    <p className="mt-1 truncate text-xs text-zinc-500">{academiaPorId.get(aluno.academia_id) ?? "Academia"} · {aluno.status}</p>
-                  </div>
-                  <Etiqueta cor={aluno.acesso_liberado ? "verde" : "vermelho"}>{aluno.acesso_liberado ? "Liberado" : "Bloqueado"}</Etiqueta>
-                  <Botao
-                    tamanho="sm"
-                    variante={aluno.acesso_liberado ? "perigo" : "secundario"}
-                    disabled={alterando === `aluno:${aluno.id}`}
-                    icone={aluno.acesso_liberado ? <UserRoundX size={15} /> : <UserRoundCheck size={15} />}
-                    onClick={() => setAcaoPendente({ tipo: "aluno", id: aluno.id, nome: aluno.nome, liberar: !aluno.acesso_liberado })}
-                  >
-                    {aluno.acesso_liberado ? "Bloquear" : "Liberar"}
-                  </Botao>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Cartao>
+        <div className="space-y-5">
+          <Cartao titulo="Gastos para trazer academias" icone={<Megaphone size={18} />}>
+            <form onSubmit={lancarGasto} noValidate className="grid grid-cols-2 gap-2">
+              <Campo rotulo="Mês"><input type="month" className={estiloInput} value={gasto.mes} onChange={(e) => setGasto({ ...gasto, mes: e.target.value })} /></Campo>
+              <Campo rotulo="Valor (R$)"><input inputMode="decimal" className={estiloInput} value={gasto.valor} onChange={(e) => setGasto({ ...gasto, valor: e.target.value })} /></Campo>
+              <div className="col-span-2"><Campo rotulo="Canal"><input className={estiloInput} value={gasto.canal} onChange={(e) => setGasto({ ...gasto, canal: e.target.value })} placeholder="Instagram, indicação, evento..." /></Campo></div>
+              <Botao type="submit" className="col-span-2">Lançar gasto</Botao>
+            </form>
+            {!!dados.gastos.length && (
+              <ul className="mt-4 divide-y divide-zinc-100 text-sm">
+                {dados.gastos.slice(0, 12).map((g) => (
+                  <li key={g.id} className="flex items-center gap-2 py-2">
+                    <span className="w-20 shrink-0 text-xs text-zinc-500">{nomeDoMes(g.mes)}</span>
+                    <span className="min-w-0 flex-1 truncate">{g.canal}</span>
+                    <span className="font-medium">{formatarDinheiro(g.valor_centavos)}</span>
+                    <button className="text-xs text-zinc-400 hover:text-red-700" onClick={() => void apagarGasto(g.id)} aria-label={`Apagar gasto ${g.canal}`}>apagar</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Cartao>
+
+          <Cartao titulo="Contas criadas por mês" icone={<UserPlus size={18} />}>
+            {!dados.contas.length ? <p className="text-sm text-zinc-500">Ninguém criou conta ainda.</p> : (
+              <ul className="divide-y divide-zinc-100 text-sm">
+                {[...dados.contas].reverse().slice(0, 12).map((c) => (
+                  <li key={c.mes} className="flex items-center justify-between py-2">
+                    <span className="text-zinc-600">{nomeDoMes(c.mes)}</span>
+                    <span><strong>{c.contas}</strong> <span className="text-xs text-zinc-500">({c.confirmadas} confirmadas)</span></span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Cartao>
+        </div>
       </div>
+
       <Confirmacao
-        aberta={acaoPendente !== null}
-        titulo={`${acaoPendente?.liberar ? "Liberar" : "Bloquear"} acesso?`}
-        texto={acaoPendente?.tipo === "academia"
-          ? `${acaoPendente.nome}: o bloqueio impede o acesso de toda a equipe e dos alunos desta academia.`
-          : `${acaoPendente?.nome}: o aluno perde acesso ao aplicativo até ser liberado novamente.`}
-        rotuloConfirmar={acaoPendente?.liberar ? "Liberar acesso" : "Bloquear acesso"}
-        perigoso={!acaoPendente?.liberar}
+        aberta={acao !== null}
+        titulo={acao?.tipo === "bloqueio"
+          ? `${acao.academia.ativo ? "Bloquear" : "Liberar"} ${acao.academia.nome}?`
+          : `${acao?.academia.cancelada_em ? "Reativar" : "Cancelar"} assinatura de ${acao?.academia.nome}?`}
+        texto={acao?.tipo === "bloqueio"
+          ? (acao.academia.ativo ? "Ninguém da academia (equipe e alunos) consegue acessar até ser liberada de novo." : "A equipe e os alunos voltam a acessar.")
+          : (acao?.academia.cancelada_em ? "A academia volta a contar como assinante." : "A academia deixa de contar como assinante e entra no churn deste mês. O acesso é bloqueado.")}
+        rotuloConfirmar="Confirmar"
+        perigoso={acao?.tipo === "bloqueio" ? acao.academia.ativo : !acao?.academia.cancelada_em}
         aoConfirmar={() => {
-          if (acaoPendente) void mudarAcesso(acaoPendente.tipo, acaoPendente.id, acaoPendente.liberar);
+          if (!acao) return;
+          const a = acao.academia;
+          if (acao.tipo === "bloqueio") void atualizarAcademia(a.id, { ativo: !a.ativo }, a.ativo ? "Academia bloqueada" : "Academia liberada");
+          else if (a.cancelada_em) void atualizarAcademia(a.id, { cancelada_em: null, ativo: true }, "Assinatura reativada");
+          else void atualizarAcademia(a.id, { cancelada_em: new Date().toISOString(), ativo: false }, "Cancelamento registrado");
         }}
-        aoFechar={() => setAcaoPendente(null)}
+        aoFechar={() => setAcao(null)}
       />
     </main>
   );

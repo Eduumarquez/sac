@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, LayoutGrid, LogIn } from "lucide-react";
+import { Building2, ChevronRight, LayoutGrid, LogIn } from "lucide-react";
 import { useBanco } from "@/lib/db";
 import { acharConta, contasDemo, entrar, inicioDo, NOME_PAPEL, podeAbrir, type Sessao } from "@/lib/sessao";
 import { entrarComSupabase } from "@/lib/supabase/auth";
@@ -18,6 +19,11 @@ export default function Entrar() {
   const [erro, setErro] = useState("");
   const [opcoes, setOpcoes] = useState<Sessao[]>([]);
   const [carregando, setCarregando] = useState(false);
+  const [semPerfil, setSemPerfil] = useState<string | null>(null);
+  const [confirmado, setConfirmado] = useState(false);
+  useEffect(() => {
+    setConfirmado(new URLSearchParams(window.location.search).get("confirmado") === "1");
+  }, []);
   const supabaseAtivo = supabaseConfigurado();
   const modoDemo = demonstracaoPermitida(supabaseAtivo);
 
@@ -31,12 +37,15 @@ export default function Entrar() {
     e.preventDefault();
     setErro("");
     setOpcoes([]);
+    setSemPerfil(null);
     if (supabaseAtivo) {
       setCarregando(true);
       try {
         const resultado = await entrarComSupabase(email, senha);
         if ("erro" in resultado) {
           setErro(resultado.erro);
+        } else if ("semPerfil" in resultado) {
+          setSemPerfil(resultado.email);
         } else if (resultado.sessoes.length === 1) {
           ir(resultado.sessoes[0]);
         } else {
@@ -70,6 +79,7 @@ export default function Entrar() {
       <section>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Entrar</h1>
         <p className="mt-1 text-zinc-600">Cada pessoa vê só a sua área: o aluno vê o app dele, e a equipe vê o que é do seu trabalho.</p>
+        {confirmado && <p role="status" className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">E-mail confirmado. Agora é só entrar com sua senha.</p>}
         <form onSubmit={enviar} className="mt-6 space-y-3 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
           <Campo rotulo="E-mail"><input type="email" autoComplete="username" required className={estiloInput} value={email} onChange={(e) => { setEmail(e.target.value); setErro(""); setOpcoes([]); }} placeholder="voce@exemplo.com" /></Campo>
           <Campo rotulo="Senha"><input type="password" autoComplete="current-password" required className={estiloInput} value={senha} onChange={(e) => { setSenha(e.target.value); setErro(""); setOpcoes([]); }} /></Campo>
@@ -77,7 +87,7 @@ export default function Entrar() {
           {!supabaseAtivo && !modoDemo && <p role="status" className="text-sm text-amber-800">O acesso por senha está temporariamente indisponível neste site.</p>}
           <Botao type="submit" className="w-full" disabled={carregando || (!supabaseAtivo && !modoDemo)} icone={<LogIn size={18} />}>{carregando ? "Verificando..." : "Entrar"}</Botao>
           {modoDemo && <p className="text-xs text-zinc-500">Modo demonstração: qualquer senha funciona para as contas de teste.</p>}
-          {supabaseAtivo && <p className="text-xs text-zinc-500">Use o e-mail e a senha cadastrados pela academia. O acesso é liberado conforme seus perfis.</p>}
+          {supabaseAtivo && <p className="text-xs text-zinc-500">Primeira vez? <Link href="/cadastro/" className="font-semibold text-marca-700 hover:underline">Crie sua conta</Link> com o e-mail que você deu na academia.</p>}
         </form>
         {modoDemo && (
           <button onClick={() => ir({ papel: "demo", nome: "Demonstração" })} className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-dashed border-marca-300 bg-marca-50/50 p-4 text-left hover:bg-marca-50">
@@ -85,6 +95,15 @@ export default function Entrar() {
             <span className="flex-1"><span className="block font-medium text-zinc-900">Ver demonstração completa</span><span className="text-sm text-zinc-600">Todas as áreas abertas, para apresentar o sistema.</span></span>
             <ChevronRight size={18} className="text-zinc-400" />
           </button>
+        )}
+        {semPerfil && (
+          <div role="status" className="mt-4 space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            <p className="font-medium">Sua conta ainda não está ligada a nenhuma academia.</p>
+            <p><strong>É aluno?</strong> Peça para a recepção fazer sua matrícula com o e-mail <strong>{semPerfil}</strong> e entre de novo.</p>
+            <p><strong>É da equipe?</strong> Peça para o dono da academia convidar este e-mail.</p>
+            <p><strong>É dono?</strong> Crie o espaço da sua academia:</p>
+            <Botao variante="secundario" className="w-full" icone={<Building2 size={18} />} onClick={() => router.push("/criar-academia/")}>Criar minha academia</Botao>
+          </div>
         )}
         {opcoes.length > 1 && (
           <div role="group" aria-label="Escolha o perfil para entrar" className="mt-4 space-y-2 rounded-2xl border border-zinc-200 bg-white p-4">

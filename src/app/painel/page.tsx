@@ -79,6 +79,7 @@ export default function Painel() {
       <CabecalhoPagina
         titulo={`${saudacao()}, Eduardo`}
         subtitulo={`${db.academia.nome} · ${dados.hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}`}
+        acao={<Link href="/painel/equipe/" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-800 hover:bg-zinc-50"><Users size={17} /> Equipe</Link>}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
