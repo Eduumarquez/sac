@@ -36,9 +36,13 @@ export function Resultados({ db }: { db: BancoDados }) {
   const riscos = ativos.map((a) => riscoDoAluno(db, a.id, hoje).nivel);
   const nivel = (n: string) => riscos.filter((r) => r === n).length;
 
-  // contatos de retenção nos últimos 30 dias e quantos voltaram a treinar depois
-  const contatos30 = db.contatos.filter((c) => hoje.getTime() - new Date(c.data).getTime() <= 30 * DIA_MS);
-  const voltaram = new Set(contatos30.filter((c) => db.checkins.some((k) => k.alunoId === c.alunoId && k.data > c.data)).map((c) => c.alunoId));
+  // Contatos de retenção nos últimos 30 dias e resultados confirmados pela equipe.
+  const limiteContato = hoje.getTime() - 30 * DIA_MS;
+  const contatos30 = db.contatos.filter((c) => {
+    const data = new Date(c.data).getTime();
+    return data >= limiteContato && data <= hoje.getTime();
+  });
+  const voltaram = new Set(contatos30.filter((c) => c.resultado === "voltou").map((c) => c.alunoId));
   const contatados = new Set(contatos30.map((c) => c.alunoId));
 
   const fb30 = db.feedbacks.filter((f) => hoje.getTime() - new Date(f.data).getTime() <= 30 * DIA_MS);
@@ -78,7 +82,7 @@ export function Resultados({ db }: { db: BancoDados }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <Cartao titulo="Retenção em ação" icone={<HeartHandshake size={18} />}>
           <p className="text-3xl font-bold">{voltaram.size}<span className="text-base font-normal text-zinc-500"> de {contatados.size}</span></p>
-          <p className="mt-1 text-sm text-zinc-500">alunos contatados nos últimos 30 dias voltaram a treinar depois do contato.</p>
+          <p className="mt-1 text-sm text-zinc-500">alunos contatados nos últimos 30 dias marcados como retornados pela equipe.</p>
           {!contatados.size && <p className="mt-2 text-sm text-zinc-500">Use a Lista do dia para começar a medir.</p>}
         </Cartao>
         <Cartao titulo="Como os alunos avaliam os treinos" icone={<Smile size={18} />}>

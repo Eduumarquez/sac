@@ -45,7 +45,8 @@ function eventosDoAluno(db: BancoDados, alunoId: string): Evento[] {
     ev.push({ id: c.id, data: c.data, icone: <Apple size={15} />, titulo: "Consulta com a nutricionista", texto: c.anotacoes });
   }
   for (const c of db.contatos.filter((x) => x.alunoId === alunoId)) {
-    ev.push({ id: c.id, data: c.data, icone: <Phone size={15} />, titulo: "Academia entrou em contato", texto: `por ${prof(c.responsavelId)?.nome ?? "recepção"}` });
+    const resultado = c.resultado === "voltou" ? " · aluno voltou" : c.resultado === "sem_resposta" ? " · sem resposta" : "";
+    ev.push({ id: c.id, data: c.data, icone: <Phone size={15} />, titulo: "Academia entrou em contato", texto: `por ${prof(c.responsavelId)?.nome ?? "recepção"}${resultado}` });
   }
   for (const e of db.encaminhamentos.filter((x) => x.alunoId === alunoId)) {
     ev.push({ id: e.id, data: e.data, icone: <Stethoscope size={15} />, titulo: <>Encaminhado para {prof(e.paraId)?.nome ?? "fisioterapia"}</>, texto: e.motivo, autor: prof(e.deId)?.nome, destaque: true });

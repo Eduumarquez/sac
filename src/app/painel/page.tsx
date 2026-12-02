@@ -25,6 +25,7 @@ export default function Painel() {
   const [aba, setAba] = useState<Aba>("dia");
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [confirmarContatoId, setConfirmarContatoId] = useState<string | null>(null);
 
   const dados = useMemo(() => {
     if (!db) return null;
@@ -51,7 +52,18 @@ export default function Painel() {
   const registrarContato = (alunoId: string, nome: string) => {
     if (dados.contatados.has(alunoId)) return;
     alterar((d) => ({ ...d, contatos: [...d.contatos, { id: novoId(), alunoId, data: isoAgora(), responsavelId: "p-dono", resultado: "contatado" }] }));
+    setConfirmarContatoId(null);
     avisar(`Contato com ${nome.split(" ")[0]} registrado`);
+  };
+  const registrarResultadoContato = (alunoId: string, resultado: "voltou" | "sem_resposta") => {
+    const hojeISO = dataISO(dados.hoje);
+    const contato = [...db.contatos].reverse().find((c) => c.alunoId === alunoId && c.data.slice(0, 10) === hojeISO);
+    if (!contato) return;
+    alterar((d) => ({
+      ...d,
+      contatos: d.contatos.map((c) => c.id === contato.id ? { ...c, resultado } : c),
+    }));
+    avisar(resultado === "voltou" ? "Retorno do aluno registrado" : "Contato sem resposta registrado");
   };
   const marcarPago = (id: string) => {
     alterar((d) => ({ ...d, cobrancas: d.cobrancas.map((c) => (c.id === id ? { ...c, status: "pago", pagoEm: isoAgora(), metodo: "pix" } : c)) }));
@@ -126,13 +138,22 @@ export default function Painel() {
                       </div>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2 sm:pl-[52px]">
-                      <a href={linkWhats(aluno.telefone, texto)} target="_blank" rel="noreferrer" onClick={() => registrarContato(aluno.id, aluno.nome)}
+                      <a href={linkWhats(aluno.telefone, texto)} target="_blank" rel="noreferrer" onClick={() => setConfirmarContatoId(aluno.id)}
                         className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1ebe5b] sm:flex-none">
                         <MessageCircle size={18} /> Chamar no WhatsApp
                       </a>
                       <Botao variante="secundario" onClick={() => registrarContato(aluno.id, aluno.nome)} icone={<Check size={16} />}>Já falei</Botao>
                       {nomeProf(aluno.personalId) && <span className="self-center text-xs text-zinc-400">Personal: {nomeProf(aluno.personalId)}</span>}
                     </div>
+                    {confirmarContatoId === aluno.id && (
+                      <div role="group" aria-label={`Confirmar contato com ${aluno.nome}`} className="mt-3 rounded-xl bg-zinc-50 p-3 sm:ml-[52px]">
+                        <p className="text-sm text-zinc-700">Depois de enviar a mensagem no WhatsApp, confirme o contato aqui.</p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <Botao tamanho="sm" onClick={() => registrarContato(aluno.id, aluno.nome)} icone={<Check size={14} />}>Registrei o envio</Botao>
+                          <Botao tamanho="sm" variante="secundario" onClick={() => setConfirmarContatoId(null)}>Ainda não enviei</Botao>
+                        </div>
+                      </div>
+                    )}
                   </li>
                 );
               })}
@@ -142,12 +163,24 @@ export default function Painel() {
               <div>
                 <p className="mb-2 mt-6 text-sm font-medium text-zinc-500">Já contatados hoje</p>
                 <ul className="space-y-2">
-                  {feitos.map(({ aluno }) => (
-                    <li key={aluno.id} className="flex items-center gap-3 rounded-xl bg-white/60 p-3 text-sm text-zinc-500">
-                      <Avatar nome={aluno.nome} tamanho="sm" /> {aluno.nome}
-                      <Etiqueta cor="verde"><Check size={12} /> contatado</Etiqueta>
-                    </li>
-                  ))}
+                  {feitos.map(({ aluno }) => {
+                    const hojeISO = dataISO(dados.hoje);
+                    const contato = [...db.contatos].reverse().find((c) => c.alunoId === aluno.id && c.data.slice(0, 10) === hojeISO);
+                    return (
+                      <li key={aluno.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white/60 p-3 text-sm text-zinc-500">
+                        <Avatar nome={aluno.nome} tamanho="sm" /> {aluno.nome}
+                        {contato?.resultado === "voltou" ? <Etiqueta cor="verde"><Check size={12} /> voltou</Etiqueta> :
+                          contato?.resultado === "sem_resposta" ? <Etiqueta>sem resposta</Etiqueta> :
+                            <Etiqueta cor="verde"><Check size={12} /> contatado</Etiqueta>}
+                        {contato?.resultado === "contatado" && (
+                          <div className="ml-auto flex gap-2">
+                            <Botao tamanho="sm" variante="secundario" onClick={() => registrarResultadoContato(aluno.id, "voltou")}>Voltou</Botao>
+                            <Botao tamanho="sm" variante="secundario" onClick={() => registrarResultadoContato(aluno.id, "sem_resposta")}>Sem resposta</Botao>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}
