@@ -40,3 +40,14 @@ body {
 
 /* espaço para a barra inferior do app do aluno no celular */
 .pb-barra { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+
+/* ---------- cursor de brasa do labirinto 3D ---------- */
+.cursor-brasa { width: 0; height: 0; transition: opacity .25s ease; will-change: transform; }
+.cursor-brasa-ponto, .cursor-brasa-anel { position: absolute; left: 0; top: 0; border-radius: 9999px; transform: translate(-50%, -50%); }
+.cursor-brasa-ponto { width: 7px; height: 7px; background: #ffd987; box-shadow: 0 0 10px 3px rgba(255,150,60,.75); }
+.cursor-brasa-anel { width: 18px; height: 18px; border: 1.5px solid rgba(255,196,120,.5); transition: width .25s cubic-bezier(.2,.8,.2,1), height .25s cubic-bezier(.2,.8,.2,1), border-color .25s, opacity .25s; }
+.cursor-brasa[data-pode="1"] .cursor-brasa-anel { width: 34px; height: 34px; border-color: rgba(255,196,120,.95); }
+.cursor-brasa[data-pode="0"] .cursor-brasa-anel { opacity: .35; }
+.cursor-brasa[data-pulso="1"] .cursor-brasa-anel { animation: brasa-pulso .55s cubic-bezier(.2,.8,.2,1); }
+@keyframes brasa-pulso { 0% { width: 34px; height: 34px; opacity: 1; } 100% { width: 64px; height: 64px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor-brasa-anel { transition: none; animation: none !important; } }

@@ -1,19 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
-import { PASSO, livre, type Direcao } from "@/lib/planta";
-import { PLANTA, type Movimento } from "./estado";
+import type { Movimento } from "./estado";
 
 /**
- * Teclado: setas ou WASD andam um bloco por toque (segurar repete, pelo próprio teclado).
+ * Teclado, em movimento contínuo: enquanto as setas ou WASD estão pressionadas, o novelo anda
+ * naquela direção (com peso, no Novelo.tsx). Soltar faz ele deslizar até parar.
+ * Como a câmera tem ângulo fixo, "para cima" na tela é sempre o norte do labirinto.
  * Esc ou Enter saem da visão do personagem.
- * Clicar ou tocar no chão é tratado na cena (Cena.tsx), que chama `irPara`.
  */
-const TECLAS: Record<string, Direcao> = {
-  ArrowUp: "norte", KeyW: "norte",
-  ArrowRight: "leste", KeyD: "leste",
-  ArrowDown: "sul", KeyS: "sul",
-  ArrowLeft: "oeste", KeyA: "oeste",
+const DIRECAO: Record<string, [number, number]> = {
+  ArrowUp: [0, -1], KeyW: [0, -1],
+  ArrowDown: [0, 1], KeyS: [0, 1],
+  ArrowLeft: [-1, 0], KeyA: [-1, 0],
+  ArrowRight: [1, 0], KeyD: [1, 0],
 };
 
 export function useTeclado({ movimento, aoAndar, aoSairDaLeitura, ativo }: {
@@ -24,23 +24,29 @@ export function useTeclado({ movimento, aoAndar, aoSairDaLeitura, ativo }: {
 }) {
   useEffect(() => {
     if (!ativo) return;
-    const tecla = (e: KeyboardEvent) => {
+    const apertadas = new Set<string>();
+    const atualizar = () => {
+      let x = 0, y = 0;
+      for (const c of apertadas) { const d = DIRECAO[c]; if (d) { x += d[0]; y += d[1]; } }
+      movimento.current.teclas = { x: Math.sign(x), y: Math.sign(y) };
+    };
+    const descer = (e: KeyboardEvent) => {
       const alvo = e.target as HTMLElement;
       if (alvo.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === "Escape" || e.key === "Enter") { aoSairDaLeitura(); return; }
-      const d = TECLAS[e.code];
-      if (!d) return;
+      if (!DIRECAO[e.code]) return;
       e.preventDefault();
-      const m = movimento.current;
-      // anda a partir do último destino já na fila, para as teclas se somarem
-      const de = m.fila[m.fila.length - 1] ?? m.bloco;
-      if (m.fila.length > 2) return;
-      const prox = { x: de.x + PASSO[d].x, y: de.y + PASSO[d].y };
-      if (!livre(PLANTA, prox)) return;
-      m.fila.push(prox);
-      aoAndar();
+      if (!apertadas.has(e.code)) { apertadas.add(e.code); atualizar(); aoAndar(); }
     };
-    window.addEventListener("keydown", tecla);
-    return () => window.removeEventListener("keydown", tecla);
+    const subir = (e: KeyboardEvent) => { if (apertadas.delete(e.code)) atualizar(); };
+    const perdeuFoco = () => { apertadas.clear(); atualizar(); };
+    window.addEventListener("keydown", descer);
+    window.addEventListener("keyup", subir);
+    window.addEventListener("blur", perdeuFoco);
+    return () => {
+      window.removeEventListener("keydown", descer);
+      window.removeEventListener("keyup", subir);
+      window.removeEventListener("blur", perdeuFoco);
+    };
   }, [movimento, aoAndar, aoSairDaLeitura, ativo]);
 }

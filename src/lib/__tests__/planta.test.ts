@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PASSO, caminho, gerarPlanta, livre, vizinhos } from "../planta";
+import { PASSO, caminho, distancias, gerarPlanta, livre, vizinhos, chave } from "../planta";
 
 const p = gerarPlanta();
 
@@ -8,20 +8,28 @@ describe("planta do labirinto 3D", () => {
     expect(gerarPlanta().parede).toEqual(p.parede);
   });
 
-  it("a entrada e o centro são chão e se ligam", () => {
-    expect(livre(p, p.entrada)).toBe(true);
-    expect(livre(p, p.centro)).toBe(true);
-    expect(caminho(p, p.entrada, p.centro).length).toBeGreaterThan(10);
+  it("é enorme: 63×63 blocos", () => {
+    expect(p.lado).toBe(63);
   });
 
-  it("tem as 6 salas, todas alcançáveis a partir da entrada", () => {
+  it("a entrada e o centro são chão e se ligam por um caminho longo", () => {
+    expect(livre(p, p.entrada)).toBe(true);
+    expect(livre(p, p.centro)).toBe(true);
+    expect(caminho(p, p.entrada, p.centro).length).toBeGreaterThan(60);
+  });
+
+  it("tem as 6 câmaras, todas alcançáveis a partir da entrada", () => {
     expect(p.salas).toHaveLength(6);
     for (const s of p.salas) expect(caminho(p, p.entrada, s.leitura).length, s.id).toBeGreaterThan(0);
   });
 
-  it("tem becos sem saída para errar, mas não demais (passeio compacto)", () => {
-    expect(p.becos.length).toBeGreaterThanOrEqual(5);
-    expect(p.becos.length).toBeLessThanOrEqual(14);
+  it("todo chão do labirinto é alcançável (nenhum pedaço isolado)", () => {
+    const alcance = distancias(p, p.entrada);
+    for (let y = 0; y < p.lado; y++) for (let x = 0; x < p.lado; x++) if (livre(p, { x, y })) expect(alcance.has(chave({ x, y })), `${x},${y}`).toBe(true);
+  });
+
+  it("tem muitos becos sem saída", () => {
+    expect(p.becos.length).toBeGreaterThanOrEqual(30);
   });
 
   it("o caminho só anda por chão, um bloco por vez", () => {
@@ -32,11 +40,22 @@ describe("planta do labirinto 3D", () => {
     }
   });
 
-  it("cada ponto de leitura é chão e olha para um muro", () => {
+  it("cada câmara tem uma parede de leitura inteira (5 blocos) à frente do ponto de leitura", () => {
     for (const s of p.salas) {
       expect(livre(p, s.leitura), s.id).toBe(true);
-      const alvo = { x: s.leitura.x + PASSO[s.olhar].x, y: s.leitura.y + PASSO[s.olhar].y };
-      expect(livre(p, alvo), `${s.id} olha para o muro`).toBe(false);
+      const d = PASSO[s.olhar];
+      const lat = d.x === 0 ? { x: 1, y: 0 } : { x: 0, y: 1 };
+      for (let t = -2; t <= 2; t++) {
+        expect(livre(p, { x: s.leitura.x + d.x + lat.x * t, y: s.leitura.y + d.y + lat.y * t }), `${s.id} parede ${t}`).toBe(false);
+      }
+    }
+  });
+
+  it("as tochas ficam em muros e viradas para o chão livre", () => {
+    expect(p.tochas.length).toBeGreaterThan(20);
+    for (const t of p.tochas) {
+      expect(livre(p, t.bloco)).toBe(false);
+      expect(livre(p, { x: t.bloco.x + PASSO[t.virada].x, y: t.bloco.y + PASSO[t.virada].y })).toBe(true);
     }
   });
 
