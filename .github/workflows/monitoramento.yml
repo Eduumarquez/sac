@@ -18,7 +18,7 @@ jobs:
       - name: Site no ar
         run: |
           for tentativa in 1 2 3; do
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://eduumarquez.github.io/sac/entrar/ || echo 000)
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://eduumarquez.github.io/sac/entrar/) || true
             [ "$codigo" = "200" ] && { echo "Site respondeu 200."; exit 0; }
             sleep 20
           done
@@ -31,9 +31,9 @@ jobs:
           SUPABASE_CHAVE: sb_publishable_X7CaK57tAT4YL5wOrXRvJA_4EhORI86
         run: |
           for tentativa in 1 2 3; do
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H "apikey: $SUPABASE_CHAVE" "$SUPABASE_URL/auth/v1/health" || echo 000)
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H "apikey: $SUPABASE_CHAVE" "$SUPABASE_URL/auth/v1/health") || true
             [ "$codigo" = "200" ] && { echo "Supabase respondeu 200."; exit 0; }
             sleep 20
           done
-          echo "::error::O Supabase não respondeu 200 (último código: $codigo)."
+          echo "::error::O Supabase não respondeu 200 (último código: $codigo). Código 000 quer dizer sem resposta: veja no painel do Supabase se o projeto sac está pausado e, se estiver, reative-o."
           exit 1
