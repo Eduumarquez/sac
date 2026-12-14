@@ -1,12 +1,17 @@
 import Link from "next/link";
-import { Apple, ArrowRight, LogIn, Building2, ClipboardSignature, Dumbbell, HeartHandshake, Smartphone } from "lucide-react";
+import { Geist, Geist_Mono } from "next/font/google";
+import { Abertura } from "@/components/landing/Abertura";
+import { BotaoDemo } from "@/components/landing/BotaoDemo";
+import { GradePresenca } from "@/components/landing/GradePresenca";
+import { Logo } from "@/components/landing/Logo";
+import { Papeis } from "@/components/landing/Papeis";
+import { Passos } from "@/components/landing/Passos";
+import { Revelar } from "@/components/landing/Revelar";
 
-const PERFIS = [
-  { href: "/aluno/", titulo: "Sou aluno", texto: "Faça check-in, veja o treino do dia, registre cargas e acompanhe sua evolução.", icone: Smartphone, destaque: true },
-  { href: "/painel/", titulo: "Sou dono ou recepção", texto: "Veja quem está perto de cancelar, fale com o aluno no WhatsApp e acompanhe o financeiro.", icone: Building2 },
-  { href: "/personal/", titulo: "Sou personal", texto: "Monte treinos, faça avaliações físicas e veja quem precisa de atenção.", icone: Dumbbell },
-  { href: "/nutricionista/", titulo: "Sou nutricionista", texto: "Crie planos alimentares, registre consultas e controle os retornos.", icone: Apple },
-];
+const sans = Geist({ subsets: ["latin"], variable: "--fonte-sans" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--fonte-mono" });
+
+const SINAIS = ["Uma semana sem aparecer.", "Uma mensalidade atrasada.", "Um treino que ficou velho."];
 
 const JORNADA = [
   { t: "Matrícula online", d: "Plano, anamnese e pagamento em 4 passos" },
@@ -18,59 +23,126 @@ const JORNADA = [
 
 export default function Inicio() {
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-16">
-      <section className="py-10 sm:py-16">
-        <p className="inline-flex items-center gap-2 rounded-full bg-marca-50 px-3 py-1 text-sm font-medium text-marca-800">
-          <HeartHandshake size={16} /> O sistema que faz o aluno ficar
-        </p>
-        <h1 className="mt-4 max-w-3xl text-3xl font-bold tracking-tight text-zinc-900 sm:text-5xl">
-          Da matrícula ao resultado, com toda a equipe olhando para o mesmo aluno.
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-zinc-600">
-          Academia, personal e nutricionista conectados. O sistema avisa quem está sumindo para a equipe agir antes do cancelamento.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/matricula/" className="inline-flex items-center gap-2 rounded-xl bg-marca-700 px-5 py-3 font-medium text-white shadow-sm hover:bg-marca-800">
-            <ClipboardSignature size={18} /> Fazer uma matrícula
-          </Link>
-          <Link href="/entrar/" className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-3 font-medium text-zinc-800 hover:bg-zinc-50">
-            <LogIn size={18} /> Entrar
-          </Link>
+    <div className={`landing ${sans.variable} ${mono.variable}`}>
+      <Abertura />
+
+      <header className="sticky top-0 z-40 border-b border-[var(--linha)]/70 bg-[var(--papel)]/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
+          <Link href="/" aria-label="Início" className="flex items-center"><Logo tamanho={26} /></Link>
+          <nav aria-label="Seções" className="hidden gap-6 text-sm text-[var(--tinta-suave)] md:flex">
+            <a href="#como" className="hover:text-[var(--tinta)]">Como funciona</a>
+            <a href="#equipe" className="hover:text-[var(--tinta)]">Para a equipe</a>
+            <a href="#jornada" className="hover:text-[var(--tinta)]">Jornada</a>
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <Link href="/entrar/" className="rounded-full px-4 py-2 text-sm text-[var(--tinta-suave)] hover:text-[var(--tinta)]">Entrar</Link>
+            <BotaoDemo variante="pequeno" />
+          </div>
         </div>
-      </section>
+      </header>
 
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Como você quer entrar?</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {PERFIS.map((p) => (
-          <Link key={p.href} href={`/entrar/?volta=${encodeURIComponent(p.href)}`} className={`group flex gap-4 rounded-2xl border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${p.destaque ? "border-marca-200" : "border-zinc-200/80"}`}>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-marca-50 text-marca-700">
-              <p.icone size={24} />
-            </span>
-            <span className="flex-1">
-              <span className="flex items-center justify-between font-semibold text-zinc-900">
-                {p.titulo}
-                <ArrowRight size={18} className="text-zinc-300 transition group-hover:translate-x-1 group-hover:text-marca-600" />
-              </span>
-              <span className="mt-1 block text-sm text-zinc-600">{p.texto}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
+      <main>
+        {/* hero */}
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:pb-28">
+          <div>
+            <p className="aparecer font-mono text-xs uppercase tracking-[0.2em] text-[var(--cobalto)]">Retenção para academias</p>
+            <h1 className="aparecer mt-5 text-[clamp(2.75rem,7vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.035em]" style={{ animationDelay: "80ms" }}>
+              Ninguém desiste de uma vez.
+            </h1>
+            <p className="aparecer mt-6 max-w-lg text-lg leading-relaxed text-[var(--tinta-suave)] sm:text-xl" style={{ animationDelay: "160ms" }}>
+              O aluno vai sumindo aos poucos. O sistema percebe os sinais e avisa a sua equipe enquanto ainda dá tempo.
+            </p>
+            <div className="aparecer mt-9 flex flex-wrap items-center gap-4" style={{ animationDelay: "240ms" }}>
+              <BotaoDemo />
+              <Link href="/matricula/" className="rounded-full px-2 py-3 text-base font-medium underline decoration-[var(--linha)] underline-offset-[6px] hover:decoration-[var(--tinta)]">
+                Fazer uma matrícula
+              </Link>
+            </div>
+            <p className="aparecer mt-5 font-mono text-[11px] uppercase tracking-wider text-[var(--tinta-suave)]" style={{ animationDelay: "320ms" }}>
+              Sem cadastro · dados de exemplo
+            </p>
+          </div>
+          <div className="aparecer" style={{ animationDelay: "200ms" }}>
+            <GradePresenca />
+          </div>
+        </section>
 
-      <h2 className="mt-12 text-sm font-semibold uppercase tracking-wide text-zinc-500">A jornada do aluno</h2>
-      <ol className="mt-3 grid gap-3 sm:grid-cols-5">
-        {JORNADA.map((p, i) => (
-          <li key={p.t} className="relative rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-marca-700 text-xs font-bold text-white">{i + 1}</span>
-            <p className="mt-3 font-medium text-zinc-900">{p.t}</p>
-            <p className="mt-1 text-sm text-zinc-500">{p.d}</p>
-          </li>
-        ))}
-      </ol>
+        {/* os sinais */}
+        <section className="border-y border-[var(--linha)] bg-white">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
+            {SINAIS.map((s, i) => (
+              <Revelar key={s} atraso={i * 90}>
+                <p className="text-[clamp(2rem,5vw,3.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--tinta)]/25">{s}</p>
+              </Revelar>
+            ))}
+            <Revelar atraso={300}>
+              <p className="mt-2 text-[clamp(2rem,5vw,3.75rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
+                O sistema percebe <span className="text-[var(--cobalto)]">enquanto ainda dá tempo.</span>
+              </p>
+            </Revelar>
+          </div>
+        </section>
 
-      <p className="mt-10 text-center text-sm text-zinc-400">
-        Modo demonstração: os dados ficam salvos só neste navegador. Na tela de entrar há contas de teste de cada perfil.
-      </p>
-    </main>
+        {/* como funciona */}
+        <section id="como" className="mx-auto max-w-6xl scroll-mt-16 px-5 pt-24 sm:pt-32">
+          <Revelar>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--cobalto)]">Como funciona</p>
+            <h2 className="mt-4 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">Três passos entre o sumiço e a volta.</h2>
+          </Revelar>
+          <Passos />
+        </section>
+
+        {/* equipe */}
+        <section id="equipe" className="scroll-mt-16 border-t border-[var(--linha)] bg-white">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
+            <Revelar>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--cobalto)]">Para a equipe</p>
+              <h2 className="mb-12 mt-4 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">Toda a equipe olhando para o mesmo aluno.</h2>
+            </Revelar>
+            <Papeis />
+          </div>
+        </section>
+
+        {/* jornada */}
+        <section id="jornada" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-24 sm:py-32">
+          <Revelar>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--cobalto)]">Jornada</p>
+            <h2 className="mt-4 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">Da matrícula ao resultado, num sistema só.</h2>
+          </Revelar>
+          <ol className="mt-14 grid gap-px overflow-hidden rounded-[28px] border border-[var(--linha)] bg-[var(--linha)] sm:grid-cols-5">
+            {JORNADA.map((p, i) => (
+              <li key={p.t} className="bg-[var(--papel)] p-6">
+                <Revelar atraso={i * 80}>
+                  <span className={`font-mono text-sm ${i === JORNADA.length - 1 ? "text-[var(--sinal)]" : "text-[var(--cobalto)]"}`}>{String(i + 1).padStart(2, "0")}</span>
+                  <p className="mt-8 font-semibold">{p.t}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--tinta-suave)]">{p.d}</p>
+                </Revelar>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* chamada final */}
+        <section className="px-5 pb-5">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[var(--cobalto)] px-6 py-20 text-white sm:px-14 sm:py-28">
+            <div className="grade-fundo" aria-hidden />
+            <Logo tamanho={300} cor="rgba(255,255,255,.95)" className="absolute bottom-14 right-14 hidden lg:block" />
+            <div className="relative">
+              <h2 className="max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-[1] tracking-[-0.035em]">Veja quem está sumindo da sua academia.</h2>
+              <p className="mt-6 max-w-lg text-lg text-white/75">Abra a demonstração: uma academia de exemplo, com alunos, equipe e a lista do dia.</p>
+              <div className="mt-10 flex flex-wrap items-center gap-4">
+                <BotaoDemo variante="claro" />
+                <Link href="/entrar/" className="px-2 py-3 font-medium text-white/80 underline decoration-white/30 underline-offset-[6px] hover:text-white">Entrar com uma conta</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-10 text-sm text-[var(--tinta-suave)]">
+        <span className="flex items-center gap-3"><Logo tamanho={20} /> Sistema para academias</span>
+        <span className="font-mono text-[11px] uppercase tracking-wider">Modo demonstração · os dados ficam neste navegador</span>
+      </footer>
+    </div>
   );
 }
