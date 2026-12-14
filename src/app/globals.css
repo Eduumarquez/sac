@@ -40,3 +40,87 @@ body {
 
 /* espaço para a barra inferior do app do aluno no celular */
 .pb-barra { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+
+/* ───────────── página inicial ───────────── */
+.landing {
+  --papel: #f4f3ee;
+  --tinta: #0e1424;
+  --tinta-suave: #5b6275;
+  --linha: #dddbd2;
+  --cobalto: #2340ff;
+  --cobalto-claro: #c9d2ff;
+  --sinal: #ff5a1f;
+  --sinal-fundo: #fff1ea;
+  --ponto: 14px;
+  --vao: 7px;
+  min-height: 100vh;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fonte-sans), ui-sans-serif, system-ui, sans-serif;
+}
+.landing .font-mono { font-family: var(--fonte-mono), ui-monospace, monospace; }
+.landing ::selection { background: var(--cobalto); color: #fff; }
+.landing :focus-visible { outline-color: var(--cobalto); }
+@media (min-width: 640px) { .landing { --ponto: 20px; --vao: 9px; } }
+@media (min-width: 1024px) { .landing { --ponto: 22px; --vao: 10px; } }
+
+@keyframes landing-aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.landing .aparecer { animation: landing-aparecer 0.7s cubic-bezier(.2,.7,.2,1) both; }
+
+.landing .revelar { opacity: 0; transform: translateY(22px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+.landing .revelar.revelado { opacity: 1; transform: none; }
+
+/* grade de presença */
+.landing .ponto {
+  width: var(--ponto); height: var(--ponto); border-radius: 999px;
+  transform: scale(0.2); opacity: 0;
+  transition: transform .45s cubic-bezier(.3,1.5,.5,1), opacity .3s, background-color .4s, box-shadow .4s;
+}
+.landing .ponto[data-visivel="true"] { transform: scale(1); opacity: 1; }
+.landing .ponto[data-tipo="vazio"] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--cobalto-claro); transform: scale(.55); }
+.landing .ponto[data-tipo="vazio"][data-visivel="false"] { transform: scale(.2); }
+.landing .ponto[data-tipo="treino"] { background: var(--cobalto); }
+.landing .ponto[data-tipo="volta"] { background: var(--cobalto); }
+.landing .ponto[data-tipo="alerta"] { background: var(--sinal); transform: scale(1.15); animation: landing-pulso 1.6s ease-out infinite; }
+.landing .ponto[data-tipo="alerta"][data-calmo="true"] { animation: none; transform: scale(1); }
+@keyframes landing-pulso { 0% { box-shadow: 0 0 0 0 rgba(255,90,31,.55); } 100% { box-shadow: 0 0 0 14px rgba(255,90,31,0); } }
+
+/* clique do cursor no botão do alerta */
+.landing .clique { position: absolute; right: 18%; top: 50%; width: 10px; height: 10px; border-radius: 999px; background: rgba(255,255,255,.9); transform: translate(50%,-50%) scale(0); animation: landing-clique 1.1s 1.1s ease-out both; }
+@keyframes landing-clique { 0% { transform: translate(50%,-50%) scale(0); opacity: 1; } 100% { transform: translate(50%,-50%) scale(5); opacity: 0; } }
+
+/* quadros do "como funciona" */
+.landing .quadro { position: absolute; inset: 0; padding: inherit; opacity: 0; transform: translateY(16px); transition: opacity .5s, transform .6s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+.landing .quadro.on { opacity: 1; transform: none; pointer-events: auto; }
+.landing .quadro .barra { transform-origin: bottom; transform: scaleY(0); transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.landing .quadro.on .barra { transform: scaleY(1); }
+.landing .quadro .regua { transform-origin: left; transform: scaleX(0); transition: transform 1s .2s cubic-bezier(.2,.7,.2,1); }
+.landing .quadro.on .regua { transform: scaleX(1); }
+.landing .quadro .balao { opacity: 0; transform: translateY(10px) scale(.97); transition: opacity .5s .25s, transform .5s .25s cubic-bezier(.2,.7,.2,1); }
+.landing .quadro.on .balao { opacity: 1; transform: none; }
+.landing .quadro .resposta { opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s cubic-bezier(.2,.7,.2,1); }
+.landing .quadro.on .resposta { opacity: 1; transform: none; transition-delay: 3.4s; }
+/* cursor desenhado que vai até o botão e clica */
+.landing .cursor-demo { position: absolute; right: 70px; bottom: 4px; width: 18px; height: 18px; opacity: 0;
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l16 10-7 1.5L9.5 21z' fill='%230e1424' stroke='white' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.landing .quadro.on .cursor-demo { animation: landing-cursor 2.6s .6s cubic-bezier(.6,0,.3,1) both; }
+@keyframes landing-cursor {
+  0% { opacity: 0; transform: translate(-120px, 60px); }
+  20% { opacity: 1; }
+  60% { transform: translate(0, 0); }
+  68% { transform: translate(0, 0) scale(.85); }
+  76%, 100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+
+/* símbolo e abertura */
+.landing .ponto-logo { transform-box: fill-box; transform-origin: center; animation: landing-ponto-logo .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes landing-ponto-logo { from { transform: scale(0); } to { transform: scale(1); } }
+
+/* pontinhos de fundo na chamada final */
+.landing .grade-fundo { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.16) 1.5px, transparent 1.6px); background-size: 26px 26px; mask-image: linear-gradient(120deg, transparent 30%, #000 100%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .aparecer, .landing .ponto-logo, .landing .ponto[data-tipo="alerta"], .landing .quadro.on .cursor-demo, .landing .clique { animation: none; }
+  .landing .revelar, .landing .quadro, .landing .quadro .resposta, .landing .quadro .barra, .landing .quadro .regua, .landing .quadro .balao { transition: none; }
+  .landing .revelar { opacity: 1; transform: none; }
+}
