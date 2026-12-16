@@ -30,7 +30,7 @@ export default function CRM() {
   const [convertendo, setConvertendo] = useState<string | null>(null);
   const [interacao, setInteracao] = useState<Record<string, string>>({});
 
-  const leads = db?.leads ?? [];
+  const leads = useMemo(() => db?.leads ?? [], [db]);
   const filtrados = useMemo(() => leads.filter((lead) => {
     const texto = `${lead.nome} ${lead.email ?? ""} ${lead.telefone ?? ""}`.toLocaleLowerCase("pt-BR");
     return texto.includes(busca.toLocaleLowerCase("pt-BR")) && (etapa === "todos" || lead.etapa === etapa);
@@ -39,6 +39,7 @@ export default function CRM() {
   const conversao = leads.length ? Math.round((ganhos / leads.length) * 100) : 0;
 
   if (!db) return <Carregando />;
+  const banco = db;
 
   async function criarLead() {
     if (!nome.trim()) return;
@@ -63,12 +64,12 @@ export default function CRM() {
 
   async function converter(lead: Lead) {
     if (!planoId) { avisar("Escolha um plano para converter o lead"); return; }
-    const plano = db.planos.find((item) => item.id === planoId);
+    const plano = banco.planos.find((item) => item.id === planoId);
     if (!plano) return;
     const agora = new Date().toISOString();
     const aluno = { id: novoId(), nome: lead.nome, email: lead.email ?? "", telefone: lead.telefone ?? "", nascimento: "", objetivo: "saude" as const, planoId, matriculadoEm: agora, status: "ativo" as const, origem: "direto" as const };
     const cobranca = { id: novoId(), alunoId: aluno.id, valorCentavos: plano.valorCentavos, vencimento: dataISO(new Date()), status: "pendente" as const };
-    const resultado = prepararConversaoLead(db, lead.id, aluno, cobranca, agora, novoId());
+    const resultado = prepararConversaoLead(banco, lead.id, aluno, cobranca, agora, novoId());
     if ("erro" in resultado) { avisar(resultado.erro); return; }
     await alterar((atual) => ({ ...atual, alunos: [...atual.alunos, resultado.aluno], cobrancas: [...atual.cobrancas, resultado.cobranca!], leads: (atual.leads ?? []).map((item) => item.id === lead.id ? resultado.lead : item), interacoesComerciais: [...(atual.interacoesComerciais ?? []), resultado.interacao] }));
     setConvertendo(null); avisar("Lead convertido e primeira cobrança criada");
