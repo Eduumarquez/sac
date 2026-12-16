@@ -2,7 +2,7 @@
 
 **O sistema que faz o aluno ficar.** Cobre a jornada inteira do aluno, da matrícula ao acompanhamento com o personal e a nutricionista, e avisa a equipe quem está perto de cancelar.
 
-**Ver no ar:** https://eduumarquez.github.io/sac/
+**Publicação:** a branch `main` é a fonte de verdade do deploy conectado ao Vercel. O domínio público é gerenciado no projeto Vercel e não é fixado neste README para evitar divulgar previews ou aliases incorretos.
 
 ## Áreas do sistema
 
@@ -49,11 +49,11 @@ npm run lint    # verificação de código
 npm run build   # build de produção
 ```
 
-## Site no ar
+## Deploy
 
-O site é publicado automaticamente no GitHub Pages a cada push na `main`, pelo workflow `.github/workflows/deploy-pages.yml`: https://eduumarquez.github.io/sac/
+O deploy principal é feito pelo Vercel a partir da `main` deste repositório. Pull requests geram previews; não use URLs de preview como domínio oficial. O workflow `.github/workflows/deploy-pages.yml` permanece como publicação estática de contingência.
 
-Por enquanto o app é exportado como site estático (`output: "export"`). Quando precisar de rotas no servidor (login com cookies, webhooks do Asaas), migre para uma hospedagem com Node, como a Vercel.
+O app usa `output: "export"`, portanto funciona no Vercel sem configuração adicional de servidor. Variáveis do Supabase devem ser cadastradas no ambiente do Vercel, nunca commitadas.
 
 ## Banco de dados
 
