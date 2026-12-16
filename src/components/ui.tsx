@@ -12,7 +12,7 @@ import { instalarMonitoramento } from "@/lib/monitoramento";
 
 export function Cartao({ titulo, acao, children, className = "", icone }: { titulo?: ReactNode; acao?: ReactNode; children: ReactNode; className?: string; icone?: ReactNode }) {
   return (
-    <section className={`rounded-3xl border border-white/90 bg-white/90 p-4 shadow-[0_8px_30px_-24px_rgba(15,23,42,0.35)] ring-1 ring-zinc-900/5 backdrop-blur-sm sm:p-5 ${className}`}>
+    <section className={`rounded-2xl border border-zinc-200/80 bg-white/95 p-4 shadow-[0_12px_32px_-26px_rgba(16,17,20,0.38)] sm:p-5 ${className}`}>
       {(titulo || acao) && (
         <div className="mb-3 flex items-center justify-between gap-2">
           {titulo && (
@@ -141,7 +141,7 @@ export function Indicador({ rotulo, valor, detalhe, icone, destaque }: { rotulo:
       ? "bg-emerald-50 text-emerald-700"
       : "bg-marca-50 text-marca-700";
   return (
-    <div className="min-h-32 rounded-3xl border border-white/90 bg-white/90 p-4 shadow-[0_8px_30px_-24px_rgba(15,23,42,0.35)] ring-1 ring-zinc-900/5 backdrop-blur-sm sm:p-5">
+    <div className="min-h-32 rounded-2xl border border-zinc-200/80 bg-white/95 p-4 shadow-[0_12px_32px_-26px_rgba(16,17,20,0.38)] sm:p-5">
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500 sm:text-xs">{rotulo}</p>
         {icone && <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${cor}`}>{icone}</span>}

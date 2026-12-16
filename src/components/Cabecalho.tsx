@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Apple, Building2, ClipboardSignature, Dumbbell, LogIn, LogOut, Menu, RotateCcw, ScanLine, ShieldCheck, Smartphone, Stethoscope, Tags, Users, X } from "lucide-react";
+import { Apple, Building2, ClipboardSignature, Dumbbell, LogIn, LogOut, Menu, RotateCcw, ScanLine, ShieldCheck, Smartphone, Stethoscope, Tags, Target, Users, X } from "lucide-react";
 import { reiniciarDemo } from "@/lib/db";
 import { ACESSO, NOME_PAPEL, PUBLICAS, sair, useSessao, type Sessao } from "@/lib/sessao";
 import { sairDoSupabase } from "@/lib/supabase/auth";
@@ -14,6 +14,7 @@ type Area = { href: string; rotulo: string; icone: typeof Building2; dono?: stri
 export const AREAS: Area[] = [
   { href: "/admin/", rotulo: "Admin da plataforma", icone: ShieldCheck },
   { href: "/painel/", rotulo: "Academia", icone: Building2 },
+  { href: "/painel/crm/", rotulo: "CRM comercial", icone: Target },
   { href: "/painel/equipe/", rotulo: "Equipe", icone: Users, dono: "/painel/" },
   { href: "/painel/planos/", rotulo: "Planos", icone: Tags, dono: "/painel/" },
   { href: "/matricula/", rotulo: "Matrícula", icone: ClipboardSignature },
@@ -41,7 +42,7 @@ function areaAtual(areas: Area[], caminho: string) {
 function Logo() {
   return (
     <Link href="/" aria-label="SAC, início" className="flex shrink-0 items-center gap-2.5 font-bold text-zinc-900">
-      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-marca-700 to-sky-500 text-base text-white shadow-md shadow-marca-700/20">S</span>
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-marca-700 text-base font-black text-white shadow-md shadow-marca-700/20">S</span>
       <span>
         <span className="block leading-tight">SAC</span>
         <span className="block text-[10px] font-medium tracking-wide text-zinc-400">GESTÃO EM MOVIMENTO</span>
@@ -77,8 +78,8 @@ function MenuLateral({ sessao, areas, caminho, aoReiniciar, aoNavegar }: {
         )}
       </div>
 
-      <div className="mx-4 flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-white p-3 shadow-sm">
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-marca-100 to-sky-100 text-sm font-bold text-marca-800">
+      <div className="mx-4 flex items-center gap-3 rounded-xl border border-zinc-200/80 bg-white p-3 shadow-sm">
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-marca-100 text-sm font-bold text-marca-800">
           {sessao.nome.trim().charAt(0).toLocaleUpperCase("pt-BR")}
         </span>
         <span className="min-w-0 flex-1 leading-tight">

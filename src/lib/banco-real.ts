@@ -14,7 +14,7 @@ import type {
   Acesso, Agendamento, AgendamentoCobertura, Aluno, Anamnese, Aula, AvaliacaoFisica, BancoDados, Checkin,
   Cobranca, ConsultaNutricional, ContatoRetencao, CoberturaPersonal, Credito, Encaminhamento, Exame,
   FeedbackTreino, Lembrete, Meta, Nota, PedidoCancelamento, Plano, PlanoAlimentar, Produto, Profissional,
-  RegistroCarga, Treino, Venda,
+  RegistroCarga, Treino, Venda, Lead, InteracaoComercial, TarefaComercial,
 } from "./tipos";
 import { useSessao } from "./sessao";
 import { criarClienteNavegador } from "./supabase/client";
@@ -138,6 +138,17 @@ export const COLECOES: Colecao[] = [
   porId("encaminhamentos", (db, ac) => db.encaminhamentos.map((e) => ({
     id: e.id, academia_id: ac, aluno_id: e.alunoId, de_id: ref(e.deId), para_id: e.paraId, data: e.data, motivo: e.motivo,
     status: e.status, liberacao: nulo(e.liberacao), liberado_em: nulo(e.liberadoEm),
+  }))),
+  porId("leads", (db, ac) => (db.leads ?? []).map((l) => ({
+    id: l.id, academia_id: ac, nome: l.nome, email: nulo(l.email), telefone: nulo(l.telefone), origem: l.origem, etapa: l.etapa,
+    responsavel_id: ref(l.responsavelId), criado_em: l.criadoEm, atualizado_em: l.atualizadoEm, proximo_contato_em: nulo(l.proximoContatoEm),
+    motivo_perda: nulo(l.motivoPerda), aluno_id: ref(l.alunoId),
+  }))),
+  porId("interacoes_comerciais", (db, ac) => (db.interacoesComerciais ?? []).map((i) => ({
+    id: i.id, academia_id: ac, lead_id: i.leadId, data: i.data, autor_id: ref(i.autorId), canal: i.canal, resumo: i.resumo,
+  }))),
+  porId("tarefas_comerciais", (db, ac) => (db.tarefasComerciais ?? []).map((t) => ({
+    id: t.id, academia_id: ac, lead_id: t.leadId, titulo: t.titulo, vence_em: t.venceEm, responsavel_id: ref(t.responsavelId), status: t.status,
   }))),
 ];
 
@@ -294,6 +305,17 @@ export function montarBanco(nomeAcademia: string, t: Record<string, Linha[]>): B
     encaminhamentos: (t.encaminhamentos ?? []).map((e): Encaminhamento => ({
       id: String(e.id), alunoId: String(e.aluno_id), deId: String(e.de_id ?? ""), paraId: String(e.para_id), data: String(e.data),
       motivo: String(e.motivo), status: e.status as Encaminhamento["status"], liberacao: txt(e.liberacao), liberadoEm: txt(e.liberado_em),
+    })),
+    leads: (t.leads ?? []).map((l): Lead => ({
+      id: String(l.id), nome: String(l.nome), email: txt(l.email), telefone: txt(l.telefone), origem: l.origem as Lead["origem"],
+      etapa: l.etapa as Lead["etapa"], responsavelId: txt(l.responsavel_id), criadoEm: String(l.criado_em), atualizadoEm: String(l.atualizado_em),
+      proximoContatoEm: txt(l.proximo_contato_em), motivoPerda: txt(l.motivo_perda), alunoId: txt(l.aluno_id),
+    })),
+    interacoesComerciais: (t.interacoes_comerciais ?? []).map((i): InteracaoComercial => ({
+      id: String(i.id), leadId: String(i.lead_id), data: String(i.data), autorId: txt(i.autor_id), canal: i.canal as InteracaoComercial["canal"], resumo: String(i.resumo),
+    })),
+    tarefasComerciais: (t.tarefas_comerciais ?? []).map((x): TarefaComercial => ({
+      id: String(x.id), leadId: String(x.lead_id), titulo: String(x.titulo), venceEm: String(x.vence_em), responsavelId: txt(x.responsavel_id), status: x.status as TarefaComercial["status"],
     })),
   };
 }

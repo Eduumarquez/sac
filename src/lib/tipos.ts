@@ -216,6 +216,40 @@ export type Encaminhamento = {
   liberacao?: string; liberadoEm?: string;
 };
 
+// ---------- CRM comercial ----------
+export type EtapaLead = "novo" | "contato" | "experimental" | "proposta" | "ganho" | "perdido";
+export type OrigemLead = "site" | "indicacao" | "instagram" | "whatsapp" | "ex_aluno" | "outro";
+export type Lead = {
+  id: string;
+  nome: string;
+  email?: string;
+  telefone?: string;
+  origem: OrigemLead;
+  etapa: EtapaLead;
+  responsavelId?: string;
+  criadoEm: string;
+  atualizadoEm: string;
+  proximoContatoEm?: string;
+  motivoPerda?: string;
+  alunoId?: string;
+};
+export type InteracaoComercial = {
+  id: string;
+  leadId: string;
+  data: string;
+  autorId?: string;
+  canal: "telefone" | "whatsapp" | "email" | "presencial" | "sistema";
+  resumo: string;
+};
+export type TarefaComercial = {
+  id: string;
+  leadId: string;
+  titulo: string;
+  venceEm: string;
+  responsavelId?: string;
+  status: "aberta" | "concluida" | "cancelada";
+};
+
 export type BancoDados = {
   versao: 1;
   academia: { nome: string };
@@ -246,4 +280,7 @@ export type BancoDados = {
   creditos: Credito[];
   exames: Exame[];
   encaminhamentos: Encaminhamento[];
+  leads?: Lead[];
+  interacoesComerciais?: InteracaoComercial[];
+  tarefasComerciais?: TarefaComercial[];
 };

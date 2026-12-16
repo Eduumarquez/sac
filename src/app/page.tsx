@@ -1,91 +1,34 @@
 import Link from "next/link";
-import { Apple, ArrowRight, LogIn, Building2, ClipboardSignature, Dumbbell, HeartHandshake, Smartphone } from "lucide-react";
+import { Apple, ArrowRight, Building2, Check, ClipboardSignature, Dumbbell, HeartHandshake, LogIn, Menu, Smartphone, Sparkles } from "lucide-react";
 
 const PERFIS = [
-  { href: "/aluno/", titulo: "Sou aluno", texto: "Faça check-in, veja o treino do dia, registre cargas e acompanhe sua evolução.", icone: Smartphone, destaque: true },
-  { href: "/painel/", titulo: "Sou dono ou recepção", texto: "Veja quem está perto de cancelar, fale com o aluno no WhatsApp e acompanhe o financeiro.", icone: Building2 },
-  { href: "/personal/", titulo: "Sou personal", texto: "Monte treinos, faça avaliações físicas e veja quem precisa de atenção.", icone: Dumbbell },
-  { href: "/nutricionista/", titulo: "Sou nutricionista", texto: "Crie planos alimentares, registre consultas e controle os retornos.", icone: Apple },
+  { href: "/aluno/", titulo: "Aluno", texto: "Treino, evolução e rotina em um só lugar.", icone: Smartphone },
+  { href: "/painel/", titulo: "Gestão", texto: "Decisões claras para a operação da academia.", icone: Building2 },
+  { href: "/personal/", titulo: "Personal", texto: "Acompanhe cada aluno com contexto.", icone: Dumbbell },
+  { href: "/nutricionista/", titulo: "Nutrição", texto: "Planos e retornos com visão da jornada.", icone: Apple },
 ];
-
-const JORNADA = [
-  { t: "Matrícula online", d: "Plano, anamnese e pagamento em 4 passos" },
-  { t: "Avaliação física", d: "Medidas e objetivo com o personal" },
-  { t: "Treino no app", d: "Divisões, cargas e check-in" },
-  { t: "Plano alimentar", d: "Refeições e retornos com a nutri" },
-  { t: "Retenção", d: "Alerta antes do aluno desistir" },
-];
+const JORNADA = ["Matrícula", "Acompanhamento", "Retenção"];
 
 export default function Inicio() {
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-      <section className="relative isolate my-5 overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-blue-950 to-marca-800 px-6 py-10 shadow-2xl shadow-blue-950/15 sm:my-8 sm:px-10 sm:py-14 lg:px-14">
-        <span aria-hidden="true" className="absolute -right-20 -top-28 -z-10 h-96 w-96 rounded-full border border-white/10 bg-white/[0.04]" />
-        <span aria-hidden="true" className="absolute -right-5 top-8 -z-10 h-56 w-56 rounded-full border border-sky-200/10" />
-        <div className="max-w-3xl">
-        <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-sm font-medium text-sky-100 backdrop-blur">
-          <HeartHandshake size={16} aria-hidden="true" /> Mais cuidado. Mais resultados.
-        </p>
-        <h1 className="mt-5 max-w-3xl text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.08]">
-          Da matrícula ao resultado, com toda a equipe olhando para o mesmo aluno.
-        </h1>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-blue-100 sm:text-lg">
-          Academia, personal e nutricionista conectados. O sistema avisa quem está sumindo para a equipe agir antes do cancelamento.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/entrar/" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-blue-950 shadow-lg shadow-black/10 transition-colors hover:bg-sky-50">
-            <LogIn size={18} aria-hidden="true" /> Acessar minha área
-          </Link>
-          <Link href="/matricula/" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 font-medium text-white transition-colors hover:bg-white/15">
-            <ClipboardSignature size={18} aria-hidden="true" /> Fazer matrícula
-          </Link>
-        </div>
+    <main className="overflow-hidden bg-[#F5F5F3] text-[#101114]">
+      <section className="relative isolate min-h-[660px] bg-[#101827] text-white">
+        <div className="grain pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
+        <div className="absolute right-[-12rem] top-[-11rem] -z-10 h-[34rem] w-[34rem] rounded-full border border-blue-400/20 bg-blue-500/10" aria-hidden="true" />
+        <div className="absolute bottom-[-15rem] left-[36%] -z-10 h-[32rem] w-[32rem] rounded-full border border-cyan-300/10" aria-hidden="true" />
+        <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-6 sm:px-8 lg:px-12">
+          <Link href="/" aria-label="SAC, início" className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center bg-[#49A9DF] text-lg font-black text-[#101114]">S</span><span className="text-sm font-bold tracking-[0.22em]">SAC<span className="text-[#49A9DF]">.</span></span></Link>
+          <nav aria-label="Navegação principal" className="hidden items-center gap-8 text-sm text-slate-300 md:flex"><a href="#produto" className="transition-colors hover:text-white">Produto</a><a href="#jornada" className="transition-colors hover:text-white">Jornada</a><Link href="/entrar/" className="inline-flex items-center gap-2 border border-white/20 px-4 py-2.5 font-semibold text-white transition-colors hover:bg-white hover:text-[#101114]"><LogIn size={16} /> Entrar</Link></nav>
+          <Link href="/entrar/" aria-label="Entrar" className="flex h-10 w-10 items-center justify-center border border-white/20 md:hidden"><Menu size={19} /></Link>
+        </header>
+        <div className="mx-auto grid max-w-7xl items-end gap-12 px-5 pb-20 pt-16 sm:px-8 lg:grid-cols-[1.15fr_.85fr] lg:px-12 lg:pb-28 lg:pt-24">
+          <div className="reveal-up"><p className="mb-7 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#49A9DF]"><Sparkles size={15} /> Operação com mais contexto</p><h1 className="editorial-display max-w-4xl text-[4.6rem] uppercase leading-[.82] text-white sm:text-[7rem] lg:text-[9.5rem]">Atendimento<br /><span className="text-[#49A9DF]">que transforma.</span></h1><p className="mt-9 max-w-xl text-lg leading-relaxed text-slate-300 sm:text-xl">Tecnologia, organização e inteligência para uma experiência de atendimento mais eficiente — da matrícula ao resultado.</p><div className="mt-9 flex flex-wrap gap-3"><Link href="/entrar/" className="inline-flex min-h-12 items-center gap-2 bg-[#49A9DF] px-5 py-3 font-bold text-[#101114] transition-transform hover:-translate-y-0.5"><LogIn size={18} /> Acessar minha área <ArrowRight size={17} /></Link><Link href="/matricula/" className="inline-flex min-h-12 items-center gap-2 border border-white/25 px-5 py-3 font-semibold text-white transition-colors hover:bg-white/10"><ClipboardSignature size={18} /> Fazer matrícula</Link></div></div>
+          <div className="reveal-up reveal-delay-1 relative ml-auto w-full max-w-md lg:pb-4"><div className="absolute -left-5 -top-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#1768AC] text-white sm:-left-10"><HeartHandshake size={26} /></div><div className="border border-white/15 bg-white/[.07] p-5 backdrop-blur-sm sm:p-7"><div className="flex items-center justify-between border-b border-white/10 pb-5"><span className="text-xs uppercase tracking-[.18em] text-slate-400">Visão da operação</span><span className="h-2 w-2 rounded-full bg-[#49A9DF]" /></div><div className="py-8"><p className="text-sm text-slate-400">O sistema que faz o aluno ficar.</p><p className="mt-2 text-5xl font-semibold tracking-tight">Toda a equipe<br /><span className="text-[#49A9DF]">olhando junto.</span></p></div><div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-5 text-xs text-slate-400"><span>01<br /><b className="font-medium text-white">Aluno</b></span><span>02<br /><b className="font-medium text-white">Equipe</b></span><span>03<br /><b className="font-medium text-white">Gestão</b></span></div></div></div>
         </div>
       </section>
-
-      <div className="mt-9 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-marca-700">Acesso por perfil</p>
-          <h2 className="mt-1 text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl">Como você quer entrar?</h2>
-        </div>
-        <p className="hidden text-sm text-zinc-500 sm:block">Escolha sua área para começar</p>
-      </div>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {PERFIS.map((p) => (
-          <Link key={p.href} href={`/entrar/?volta=${encodeURIComponent(p.href)}`} className={`group flex min-h-32 gap-4 rounded-3xl border p-5 shadow-[0_8px_30px_-24px_rgba(15,23,42,0.35)] transition duration-200 hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none ${p.destaque ? "border-marca-200 bg-gradient-to-br from-white to-marca-50/80 ring-1 ring-marca-100" : "border-white/90 bg-white/90 ring-1 ring-zinc-900/5"}`}>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-marca-100 to-sky-100 text-marca-700">
-              <p.icone size={23} aria-hidden="true" />
-            </span>
-            <span className="flex-1">
-              <span className="flex items-center justify-between font-semibold text-zinc-900">
-                {p.titulo}
-                <ArrowRight size={18} aria-hidden="true" className="text-zinc-300 transition group-hover:translate-x-1 group-hover:text-marca-600" />
-              </span>
-              <span className="mt-1.5 block text-sm leading-relaxed text-zinc-600">{p.texto}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
-
-      <div className="mt-12">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-marca-700">Um só fluxo, toda a equipe</p>
-        <h2 className="mt-1 text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl">A jornada do aluno</h2>
-      </div>
-      <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {JORNADA.map((p, i) => (
-          <li key={p.t} className="rounded-2xl border border-white/90 bg-white/80 p-4 shadow-sm ring-1 ring-zinc-900/5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-marca-700 to-sky-500 text-xs font-bold text-white shadow-sm">{String(i + 1).padStart(2, "0")}</span>
-            <p className="mt-3 font-semibold text-zinc-900">{p.t}</p>
-            <p className="mt-1 text-sm leading-relaxed text-zinc-500">{p.d}</p>
-          </li>
-        ))}
-      </ol>
-
-      {process.env.NODE_ENV !== "production" && (
-        <p className="mt-10 rounded-2xl border border-zinc-200/70 bg-white/60 p-4 text-center text-sm text-zinc-500">
-          Modo demonstração: os dados ficam salvos só neste navegador. Na tela de entrar há contas de teste de cada perfil.
-        </p>
-      )}
+      <section id="produto" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-12 lg:py-28"><div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-20"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#1768AC]">Um sistema, várias perspectivas</p><h2 className="editorial-display mt-4 text-6xl uppercase leading-[.85] text-[#101114] sm:text-7xl">Menos ruído.<br /><span className="text-[#1768AC]">Mais cuidado.</span></h2></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{PERFIS.map(({ href, titulo, texto, icone: Icon }, i) => <Link key={href} href={`/entrar/?volta=${encodeURIComponent(href)}`} className="group border border-slate-200 bg-white p-5 transition hover:-translate-y-1 hover:border-[#1768AC] hover:shadow-xl"><span className="flex h-10 w-10 items-center justify-center bg-[#EEF7FC] text-[#1768AC]"><Icon size={20} /></span><span className="mt-12 block text-lg font-bold">0{i + 1} / {titulo}</span><span className="mt-2 block text-sm leading-relaxed text-slate-500">{texto}</span><ArrowRight size={18} className="mt-7 text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#1768AC]" /></Link>)}</div></div></section>
+      <section id="jornada" className="border-y border-slate-200 bg-white"><div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[.65fr_1.35fr] lg:px-12 lg:py-20"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#1768AC]">A jornada do aluno</p><h2 className="editorial-display mt-4 text-6xl uppercase leading-[.85]">Do primeiro<br />passo ao<br /><span className="text-[#1768AC]">resultado.</span></h2></div><ol className="grid gap-0 sm:grid-cols-3">{JORNADA.map((item, i) => <li key={item} className="border-t-2 border-[#101114] py-5 sm:border-l-0 sm:border-r sm:border-t-0 sm:px-5"><span className="text-xs font-bold text-[#1768AC]">0{i + 1}</span><h3 className="mt-12 text-xl font-bold">{item}</h3><p className="mt-2 text-sm leading-relaxed text-slate-500">{i === 0 ? "Planos, anamnese e pagamento em uma experiência simples." : i === 1 ? "Dados compartilhados para a equipe agir no momento certo." : "Sinais claros para cuidar antes do cancelamento."}</p><Check size={18} className="mt-8 text-[#1768AC]" /></li>)}</ol></div></section>
+      {process.env.NODE_ENV !== "production" && <p className="mx-auto max-w-7xl px-5 py-8 text-center text-xs text-slate-500 sm:px-8 lg:px-12">Modo demonstração: os dados ficam salvos somente neste navegador.</p>}
     </main>
   );
 }
