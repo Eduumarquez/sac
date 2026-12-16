@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-marca-50: #eff6ff;
-  --color-marca-100: #dbeafe;
-  --color-marca-200: #bfdbfe;
-  --color-marca-300: #93c5fd;
-  --color-marca-400: #60a5fa;
-  --color-marca-500: #3b82f6;
-  --color-marca-600: #2563eb;
-  --color-marca-700: #1d4ed8;
-  --color-marca-800: #1e40af;
-  --color-marca-900: #1e3a8a;
+  --color-marca-50: #eef7fc;
+  --color-marca-100: #d9edf8;
+  --color-marca-200: #b8d9ed;
+  --color-marca-300: #8dc3e3;
+  --color-marca-400: #49a9df;
+  --color-marca-500: #2d8bca;
+  --color-marca-600: #1768ac;
+  --color-marca-700: #103b65;
+  --color-marca-800: #0b2d4e;
+  --color-marca-900: #101114;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 html {
@@ -18,16 +19,26 @@ html {
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  background-color: #f5f5f3;
   background-image:
-    radial-gradient(ellipse at 12% 0%, rgb(59 130 246 / 7%), transparent 34rem),
-    radial-gradient(ellipse at 92% 18%, rgb(14 165 233 / 5%), transparent 30rem);
+    radial-gradient(ellipse at 12% 0%, rgb(73 169 223 / 8%), transparent 34rem),
+    radial-gradient(ellipse at 92% 18%, rgb(16 59 101 / 5%), transparent 30rem);
   background-attachment: fixed;
 }
 
+.editorial-display { font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; font-stretch: condensed; letter-spacing: -0.045em; }
+.text-balance { text-wrap: balance; }
+.grain { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.11'/%3E%3C/svg%3E"); background-size: 180px 180px; }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-up { animation: reveal-up 700ms cubic-bezier(.22, 1, .36, 1) both; }
+  .reveal-delay-1 { animation-delay: 100ms; }
+}
+@keyframes reveal-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
 :focus-visible {
-  outline: 3px solid var(--color-marca-700);
+  outline: 3px solid var(--color-marca-400);
   outline-offset: 3px;
   border-radius: 8px;
 }

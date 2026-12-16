@@ -101,7 +101,7 @@ export default function AppAluno() {
   }
 
   return (
-    <main className="pb-barra mx-auto max-w-lg px-4 pt-5 sm:pb-12">
+    <main className="pb-barra mx-auto max-w-lg bg-[#F5F5F3] px-4 pt-5 sm:pb-12">
       <div className="mb-4 flex items-center justify-between gap-2">
         <div>
           <p className="text-sm text-zinc-500">{saudacao()},</p>
@@ -116,7 +116,9 @@ export default function AppAluno() {
       <AvisosCobertura db={db} alunoId={aluno.id} />
       <LembretesAgenda db={db} alunoId={aluno.id} />
       {/* destaque: sequência e check-in */}
-      <section className="rounded-3xl bg-gradient-to-br from-marca-700 to-marca-900 p-5 text-white shadow-lg">
+      <section className="relative overflow-hidden rounded-2xl bg-[#103B65] p-5 text-white shadow-[0_18px_40px_-24px_rgba(16,59,101,.65)]">
+        <span aria-hidden="true" className="absolute -right-16 -top-20 h-48 w-48 rounded-full border border-[#49A9DF]/30 bg-[#1768AC]/30" />
+        <span aria-hidden="true" className="absolute -bottom-24 left-24 h-40 w-40 rounded-full bg-[#49A9DF]/10" />
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15"><Flame size={26} className="text-amber-300" /></span>
@@ -131,7 +133,7 @@ export default function AppAluno() {
           </div>
         </div>
         <button onClick={() => checkin()} disabled={fezCheckin}
-          className={`mt-5 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-base font-semibold transition ${fezCheckin ? "bg-white/15 text-white/80" : "bg-white text-marca-800 hover:bg-marca-50"}`}>
+          className={`relative mt-5 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-base font-semibold transition ${fezCheckin ? "bg-white/15 text-white/80" : "bg-[#49A9DF] text-[#101114] hover:bg-[#8DC3E3]"}`}>
           {fezCheckin ? <><Check size={20} /> Check-in feito hoje</> : <><MapPin size={20} /> Cheguei na academia</>}
         </button>
         <button onClick={() => setVerQR(true)} className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-2 text-sm font-medium text-white/85 hover:bg-white/10">
@@ -319,12 +321,12 @@ export default function AppAluno() {
       <FluxoCancelamento db={db} alunoId={aluno.id} origem="app" aberto={cancelando} aoFechar={() => setCancelando(false)} />
 
       {/* barra de navegação inferior (celular) */}
-      <nav aria-label="Seções do app" className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
+      <nav aria-label="Seções do app" className="fixed inset-x-0 bottom-0 z-30 border-t border-[#103B65]/10 bg-[#103B65]/95 pb-[env(safe-area-inset-bottom)] text-white shadow-[0_-12px_30px_-24px_rgba(16,17,20,.7)] backdrop-blur sm:hidden">
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {ABAS.map((a) => (
             <li key={a.id}>
               <button onClick={() => { setAba(a.id); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-current={aba === a.id ? "page" : undefined}
-                className={`flex w-full flex-col items-center gap-0.5 py-2.5 text-xs font-medium ${aba === a.id ? "text-marca-700" : "text-zinc-400"}`}>
+                className={`flex w-full flex-col items-center gap-0.5 py-2.5 text-xs font-medium ${aba === a.id ? "text-[#49A9DF]" : "text-white/55"}`}>
                 <a.icone size={22} strokeWidth={aba === a.id ? 2.4 : 1.8} />
                 {a.rotulo}
               </button>
