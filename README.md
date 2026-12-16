@@ -2,7 +2,7 @@
 
 **O sistema que faz o aluno ficar.** Cobre a jornada inteira do aluno, da matrícula ao acompanhamento com o personal e a nutricionista, e avisa a equipe quem está perto de cancelar.
 
-**Ver no ar:** https://eduumarquez.github.io/sac/
+**Ver no ar:** https://sac-acex9.vercel.app/
 
 ## Áreas do sistema
 
@@ -49,11 +49,11 @@ npm run lint    # verificação de código
 npm run build   # build de produção
 ```
 
-## Site no ar
+## Deploy
 
-O site é publicado automaticamente no GitHub Pages a cada push na `main`, pelo workflow `.github/workflows/deploy-pages.yml`: https://eduumarquez.github.io/sac/
+O deploy oficial é feito pelo Vercel a partir da `main` deste repositório: https://sac-acex9.vercel.app/. Pull requests geram previews; não use URLs de preview como domínio oficial.
 
-Por enquanto o app é exportado como site estático (`output: "export"`). Quando precisar de rotas no servidor (login com cookies, webhooks do Asaas), migre para uma hospedagem com Node, como a Vercel.
+O app usa `output: "export"`, portanto funciona no Vercel sem configuração adicional de servidor. Variáveis do Supabase devem ser cadastradas no ambiente do Vercel, nunca commitadas.
 
 ## Banco de dados
 
