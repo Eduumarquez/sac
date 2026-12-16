@@ -2,7 +2,7 @@
 
 **O sistema que faz o aluno ficar.** Cobre a jornada inteira do aluno, da matrícula ao acompanhamento com o personal e a nutricionista, e avisa a equipe quem está perto de cancelar.
 
-**Publicação:** a branch `main` é a fonte de verdade do deploy conectado ao Vercel. O domínio público é gerenciado no projeto Vercel e não é fixado neste README para evitar divulgar previews ou aliases incorretos.
+**Ver no ar:** https://sac-acex9.vercel.app/
 
 ## Áreas do sistema
 
@@ -51,7 +51,7 @@ npm run build   # build de produção
 
 ## Deploy
 
-O deploy principal é feito pelo Vercel a partir da `main` deste repositório. Pull requests geram previews; não use URLs de preview como domínio oficial. O workflow `.github/workflows/deploy-pages.yml` permanece como publicação estática de contingência.
+O deploy oficial é feito pelo Vercel a partir da `main` deste repositório: https://sac-acex9.vercel.app/. Pull requests geram previews; não use URLs de preview como domínio oficial.
 
 O app usa `output: "export"`, portanto funciona no Vercel sem configuração adicional de servidor. Variáveis do Supabase devem ser cadastradas no ambiente do Vercel, nunca commitadas.
 
